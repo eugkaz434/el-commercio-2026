@@ -1,11 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 /**
  * Refreshes the Supabase session cookie and guards /admin routes.
  * Unauthenticated users hitting /admin/* are redirected to /admin/login.
  */
 export async function updateSession(request: NextRequest) {
+  // Preview mode: no Supabase yet → let the admin UI render without auth.
+  if (!isSupabaseConfigured()) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(

@@ -15,16 +15,25 @@ export const metadata: Metadata = { title: "Analytics" };
 export const dynamic = "force-dynamic";
 
 export default async function AnalyticsPage() {
-  const supabase = await createServerSupabase();
-  const [charts, committee, payments, regs] = await Promise.all([
-    getDashboardCharts(),
-    supabase.from("committee_members").select("department"),
-    supabase
-      .from("payments")
-      .select("amount, status, verified_at, created_at")
-      .eq("status", "verified"),
-    supabase.from("event_registrations").select("events(category)"),
-  ]);
+  const charts = await getDashboardCharts();
+  let committee: { data: { department: string }[] | null } = { data: [] };
+  let payments: {
+    data: { amount: number; status: string; verified_at: string | null; created_at: string }[] | null;
+  } = { data: [] };
+  let regs: { data: { events: unknown }[] | null } = { data: [] };
+  try {
+    const supabase = await createServerSupabase();
+    [committee, payments, regs] = await Promise.all([
+      supabase.from("committee_members").select("department"),
+      supabase
+        .from("payments")
+        .select("amount, status, verified_at, created_at")
+        .eq("status", "verified"),
+      supabase.from("event_registrations").select("events(category)"),
+    ]);
+  } catch {
+    // Supabase unreachable (preview mode) — charts render their empty states.
+  }
 
   // Department participation (committee members per department)
   const deptMap = new Map<string, number>();

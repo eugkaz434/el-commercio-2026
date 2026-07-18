@@ -1,7 +1,37 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 
+export type DashboardStats = Awaited<ReturnType<typeof fetchDashboardStats>>;
+
+const EMPTY_STATS = {
+  participants: 0,
+  participantsToday: 0,
+  committee: 0,
+  committeeToday: 0,
+  pendingCommittee: 0,
+  revenue: 0,
+  pendingRevenue: 0,
+  pendingPayments: 0,
+  images: 0,
+  activity: [] as {
+    kind: "participant" | "committee";
+    title: string;
+    detail: string;
+    id: string;
+    at: string;
+  }[],
+};
+
 /** Server-side aggregates for the admin dashboard (RLS: admin session). */
-export async function getDashboardStats() {
+export async function getDashboardStats(): Promise<typeof EMPTY_STATS> {
+  try {
+    return await fetchDashboardStats();
+  } catch {
+    // Supabase unreachable (e.g. preview mode) — render empty states.
+    return EMPTY_STATS;
+  }
+}
+
+async function fetchDashboardStats() {
   const supabase = await createServerSupabase();
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
@@ -93,7 +123,29 @@ export async function getDashboardStats() {
 }
 
 /** Registrations-per-day for the last 14 days + per-event counts. */
-export async function getDashboardCharts() {
+export async function getDashboardCharts(): Promise<{
+  daily: { date: string; label: string; count: number }[];
+  perEvent: { name: string; count: number }[];
+}> {
+  try {
+    return await fetchDashboardCharts();
+  } catch {
+    const since = new Date();
+    since.setDate(since.getDate() - 13);
+    const daily = Array.from({ length: 14 }, (_, i) => {
+      const d = new Date(since);
+      d.setDate(since.getDate() + i);
+      return {
+        date: d.toISOString().slice(0, 10),
+        label: d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+        count: 0,
+      };
+    });
+    return { daily, perEvent: [] };
+  }
+}
+
+async function fetchDashboardCharts() {
   const supabase = await createServerSupabase();
   const since = new Date();
   since.setDate(since.getDate() - 13);
