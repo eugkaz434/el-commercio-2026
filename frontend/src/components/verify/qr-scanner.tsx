@@ -70,7 +70,6 @@ export function QrScanner({ onScan }: { onScan: (text: string) => void }) {
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="gradient-border relative aspect-square w-full max-w-xs overflow-hidden rounded-2xl">
-        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video
           ref={videoRef}
           className="h-full w-full object-cover"
