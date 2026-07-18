@@ -81,7 +81,7 @@ export function Hero({
             size="lg"
             className="bg-gold text-ink hover:bg-gold/90 shadow-gold-glow group w-full font-semibold sm:w-auto"
           >
-            <Link href="/register/participant">
+            <Link href="/register">
               {hero.cta_primary}
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </Link>

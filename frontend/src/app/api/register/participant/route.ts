@@ -18,8 +18,6 @@ export async function POST(request: Request) {
   const parsed = participantSchema.safeParse({
     name: form.get("name"),
     school: form.get("school"),
-    state: form.get("state"),
-    phone: form.get("phone"),
     email: form.get("email"),
     gender: form.get("gender"),
     event_ids: JSON.parse((form.get("event_ids") as string) || "[]"),
@@ -89,8 +87,6 @@ export async function POST(request: Request) {
         registration_id: registrationId,
         name: data.name,
         school: data.school,
-        state: data.state,
-        phone: data.phone || null,
         email: data.email,
         gender: data.gender,
         payment_status: total > 0 ? "pending" : "verified",

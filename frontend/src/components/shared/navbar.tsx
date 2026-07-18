@@ -82,7 +82,7 @@ export function Navbar() {
             asChild
             className="bg-gold text-ink hover:bg-gold/90 font-semibold"
           >
-            <Link href="/register/participant">Register</Link>
+            <Link href="/register">Register</Link>
           </Button>
         </div>
 
@@ -118,7 +118,7 @@ export function Navbar() {
                 asChild
                 className="bg-gold text-ink hover:bg-gold/90 mt-2 w-full font-semibold"
               >
-                <Link href="/register/participant">Register</Link>
+                <Link href="/register">Register</Link>
               </Button>
             </div>
           </motion.div>

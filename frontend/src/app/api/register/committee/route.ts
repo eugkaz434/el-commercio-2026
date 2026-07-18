@@ -17,9 +17,7 @@ export async function POST(request: Request) {
 
   const parsed = committeeSchema.safeParse({
     name: form.get("name"),
-    admission_number: form.get("admission_number"),
-    department: form.get("department"),
-    class: form.get("class"),
+    duty: form.get("duty"),
     email: form.get("email"),
     gender: form.get("gender"),
     event_ids: JSON.parse((form.get("event_ids") as string) || "[]"),
@@ -39,41 +37,65 @@ export async function POST(request: Request) {
   if (photo.size > MAX_UPLOAD_BYTES) {
     return NextResponse.json({ error: "Photo is over 5 MB" }, { status: 400 });
   }
-  if (photo.type && ![...ACCEPTED_IMAGE_TYPES, "image/png"].includes(photo.type)) {
+  if (photo.type && !ACCEPTED_IMAGE_TYPES.includes(photo.type)) {
     return NextResponse.json({ error: "Unsupported image type" }, { status: 400 });
   }
+
+  // Optional transparent PNG produced client-side by the bg-removal service.
+  const processedPhoto = form.get("processed_photo");
+  const hasProcessed =
+    processedPhoto instanceof Blob &&
+    processedPhoto.size > 0 &&
+    processedPhoto.size <= MAX_UPLOAD_BYTES * 2;
 
   const supabase = createAdminClient();
   const data = parsed.data;
 
-  // Duplicate guard — one committee registration per admission number.
+  // Duplicate guard — one volunteer registration per email.
   const { data: existing } = await supabase
     .from("committee_members")
     .select("id")
-    .eq("admission_number", data.admission_number)
+    .eq("email", data.email)
     .maybeSingle();
   if (existing) {
     return NextResponse.json(
-      { error: "This admission number is already registered." },
+      { error: "This email is already registered as a volunteer." },
       { status: 409 }
     );
   }
 
-  // Upload photo to the public `photos` bucket.
-  const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
-  const path = `committee/${crypto.randomUUID()}.${ext}`;
+  // Upload the original to the `photos` bucket.
+  const ext =
+    photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+  const originalPath = `committee/${crypto.randomUUID()}.${ext}`;
   const { error: uploadError } = await supabase.storage
     .from("photos")
-    .upload(path, photo, { contentType: photo.type || "image/png" });
+    .upload(originalPath, photo, { contentType: photo.type || "image/jpeg" });
   if (uploadError) {
     return NextResponse.json(
       { error: "Photo upload failed. Try again." },
       { status: 500 }
     );
   }
-  const photoUrl = supabase.storage.from("photos").getPublicUrl(path).data.publicUrl;
+  const photoUrl = supabase.storage
+    .from("photos")
+    .getPublicUrl(originalPath).data.publicUrl;
 
-  // Insert member with a unique human registration ID (retry on collision).
+  // Upload the transparent PNG to the `processed` bucket (if we got one).
+  let processedUrl: string | null = null;
+  if (hasProcessed) {
+    const processedPath = `committee/${crypto.randomUUID()}.png`;
+    const { error: processedError } = await supabase.storage
+      .from("processed")
+      .upload(processedPath, processedPhoto, { contentType: "image/png" });
+    if (!processedError) {
+      processedUrl = supabase.storage
+        .from("processed")
+        .getPublicUrl(processedPath).data.publicUrl;
+    }
+  }
+
+  // Insert the volunteer with a unique human registration ID (retry on collision).
   let member: { id: string; registration_id: string } | null = null;
   for (let attempt = 0; attempt < 5 && !member; attempt++) {
     const registrationId = generateRegistrationId("committee");
@@ -82,12 +104,11 @@ export async function POST(request: Request) {
       .insert({
         registration_id: registrationId,
         name: data.name,
-        admission_number: data.admission_number,
-        department: data.department,
-        class: data.class,
+        duty: data.duty || null,
         email: data.email,
         gender: data.gender,
         photo_url: photoUrl,
+        processed_photo_url: processedUrl,
       })
       .select("id, registration_id")
       .single();
@@ -104,6 +125,17 @@ export async function POST(request: Request) {
       { error: "Could not allocate a registration ID. Try again." },
       { status: 500 }
     );
+  }
+
+  // Make the transparent PNG show up in Admin → Images (single + ZIP download).
+  if (processedUrl) {
+    await supabase.from("processed_images").insert({
+      file_name: `${data.name.replaceAll(" ", "-").toLowerCase()}-id-photo.png`,
+      original_url: photoUrl,
+      processed_url: processedUrl,
+      source: "committee",
+      committee_member_id: member.id,
+    });
   }
 
   if (data.event_ids.length > 0) {

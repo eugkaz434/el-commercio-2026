@@ -1,16 +1,16 @@
 export const SITE_NAME = "EL COMMERCIO 2026";
 export const SCHOOL_NAME = "Chavara Public School, Pala";
 
-export const DEPARTMENTS = [
-  "Commerce",
-  "Computer Science",
-  "Humanities",
-  "Science",
-] as const;
-
-export const CLASSES = [
-  "XI A", "XI B", "XI C", "XI D",
-  "XII A", "XII B", "XII C", "XII D",
+/** Duties a volunteer can offer to take on (optional pick at registration). */
+export const DUTIES = [
+  "Registration desk",
+  "Stage & events",
+  "Hospitality",
+  "Media & photography",
+  "Discipline",
+  "Technical support",
+  "Food & refreshments",
+  "Scorekeeping",
 ] as const;
 
 export const COMMITTEES = [
@@ -34,14 +34,6 @@ export const EVENT_CATEGORIES = [
   "Fun",
 ] as const;
 
-export const INDIAN_STATES = [
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
-  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
-  "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya",
-  "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim",
-  "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand",
-  "West Bengal", "Delhi", "Puducherry", "Other",
-] as const;
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];

@@ -28,7 +28,7 @@ export function ContactCta({ contact }: { contact: ContactSettings }) {
               size="lg"
               className="bg-gold text-ink hover:bg-gold/90 shadow-gold-glow group font-semibold"
             >
-              <Link href="/register/participant">
+              <Link href="/register">
                 Register now
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </Link>

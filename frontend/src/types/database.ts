@@ -28,9 +28,7 @@ export type CommitteeMember = {
   id: string;
   registration_id: string;
   name: string;
-  admission_number: string;
-  department: string;
-  class: string;
+  duty: string | null;
   email: string;
   gender: string;
   photo_url: string | null;
@@ -38,6 +36,7 @@ export type CommitteeMember = {
   status: CommitteeStatus;
   assigned_committee: string | null;
   created_at: string;
+  event_registrations?: { events: { title: string } | null }[];
 };
 
 export type PaymentStatus = "pending" | "verified" | "rejected";
@@ -53,6 +52,7 @@ export type Participant = {
   gender: string;
   payment_status: PaymentStatus;
   created_at: string;
+  event_registrations?: { events: { title: string } | null }[];
 };
 
 export type EventRegistration = {

@@ -17,22 +17,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@/components/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { StepIndicator } from "@/components/register/step-indicator";
 import { EventsSelect } from "@/components/register/events-select";
-import { PhotoUpload } from "@/components/register/photo-upload";
+import { PhotoUpload, type PhotoResult } from "@/components/register/photo-upload";
 import { Confirmation } from "@/components/register/confirmation";
-import { CLASSES, DEPARTMENTS } from "@/lib/constants";
+import { DUTIES } from "@/lib/constants";
 import type { EventRow } from "@/types/database";
 
 const personalSchema = z.object({
   name: z.string().min(2, "Enter your full name"),
-  admission_number: z.string().min(1, "Admission number is required"),
-  department: z.string().min(1, "Select your department"),
-  class: z.string().min(1, "Select your class"),
+  duty: z.string().optional(),
   email: z.string().email("Enter a valid email"),
   gender: z.enum(["male", "female", "other"], { message: "Select a gender" }),
 });
@@ -50,20 +45,13 @@ const slide = {
 export function CommitteeWizard({ events }: { events: EventRow[] }) {
   const [step, setStep] = useState(0);
   const [selectedEvents, setSelectedEvents] = useState<string[]>([]);
-  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [photo, setPhoto] = useState<PhotoResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ registrationId: string; name: string } | null>(null);
 
   const form = useForm<PersonalInput>({
     resolver: zodResolver(personalSchema),
-    defaultValues: {
-      name: "",
-      admission_number: "",
-      department: "",
-      class: "",
-      email: "",
-      gender: undefined,
-    },
+    defaultValues: { name: "", duty: "", email: "", gender: undefined },
   });
 
   const toggleEvent = (id: string) =>
@@ -88,9 +76,15 @@ export function CommitteeWizard({ events }: { events: EventRow[] }) {
     try {
       const personal = form.getValues();
       const body = new FormData();
-      Object.entries(personal).forEach(([k, v]) => body.append(k, v ?? ""));
+      body.append("name", personal.name);
+      body.append("duty", personal.duty ?? "");
+      body.append("email", personal.email);
+      body.append("gender", personal.gender);
       body.append("event_ids", JSON.stringify(selectedEvents));
-      body.append("photo", photo, "photo.png");
+      body.append("photo", photo.original, photo.original.name);
+      if (photo.processed) {
+        body.append("processed_photo", photo.processed, "processed.png");
+      }
 
       const res = await fetch("/api/register/committee", {
         method: "POST",
@@ -115,7 +109,7 @@ export function CommitteeWizard({ events }: { events: EventRow[] }) {
       <Confirmation
         registrationId={result.registrationId}
         name={result.name}
-        detail="Committee registration received"
+        detail="Committee volunteer registration received"
         note="Your registration is pending approval. You'll be assigned a committee by the coordinators — watch the announcements page."
       />
     );
@@ -137,96 +131,63 @@ export function CommitteeWizard({ events }: { events: EventRow[] }) {
               animate="center"
               exit="exit"
               transition={{ duration: 0.3 }}
-              className="space-y-5"
+              className="grid gap-5 sm:grid-cols-2"
             >
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="space-y-2 sm:col-span-2">
-                  <Label htmlFor="name">Full name</Label>
-                  <Input id="name" placeholder="Your name" {...form.register("name")} />
-                  {err.name && <p className="text-destructive text-xs">{err.name.message}</p>}
-                </div>
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="name">Full name</Label>
+                <Input id="name" placeholder="Your name" {...form.register("name")} />
+                {err.name && <p className="text-destructive text-xs">{err.name.message}</p>}
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="admission_number">Admission number</Label>
-                  <Input
-                    id="admission_number"
-                    placeholder="e.g. 10234"
-                    {...form.register("admission_number")}
-                  />
-                  {err.admission_number && (
-                    <p className="text-destructive text-xs">{err.admission_number.message}</p>
-                  )}
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  {...form.register("email")}
+                />
+                {err.email && <p className="text-destructive text-xs">{err.email.message}</p>}
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    {...form.register("email")}
-                  />
-                  {err.email && <p className="text-destructive text-xs">{err.email.message}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Department</Label>
-                  <Select
-                    value={form.watch("department")}
-                    onValueChange={(v) => form.setValue("department", v, { shouldValidate: true })}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select department" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DEPARTMENTS.map((d) => (
-                        <SelectItem key={d} value={d}>{d}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {err.department && (
-                    <p className="text-destructive text-xs">{err.department.message}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Class</Label>
-                  <Select
-                    value={form.watch("class")}
-                    onValueChange={(v) => form.setValue("class", v, { shouldValidate: true })}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select class" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CLASSES.map((c) => (
-                        <SelectItem key={c} value={c}>{c}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {err.class && <p className="text-destructive text-xs">{err.class.message}</p>}
-                </div>
-
-                <div className="space-y-2 sm:col-span-2">
-                  <Label>Gender</Label>
-                  <RadioGroup
-                    value={form.watch("gender")}
-                    onValueChange={(v) =>
-                      form.setValue("gender", v as PersonalInput["gender"], {
-                        shouldValidate: true,
-                      })
-                    }
-                    className="flex gap-6 pt-1"
-                  >
-                    {(["male", "female", "other"] as const).map((g) => (
-                      <div key={g} className="flex items-center gap-2">
-                        <RadioGroupItem value={g} id={`gender-${g}`} />
-                        <Label htmlFor={`gender-${g}`} className="capitalize">{g}</Label>
-                      </div>
+              <div className="space-y-2">
+                <Label>
+                  Duty <span className="text-muted-foreground">(optional)</span>
+                </Label>
+                <Select
+                  value={form.watch("duty") ?? ""}
+                  onValueChange={(v) => form.setValue("duty", v)}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="What would you like to handle?" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DUTIES.map((d) => (
+                      <SelectItem key={d} value={d}>{d}</SelectItem>
                     ))}
-                  </RadioGroup>
-                  {err.gender && <p className="text-destructive text-xs">{err.gender.message}</p>}
-                </div>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2 sm:col-span-2">
+                <Label>Gender</Label>
+                <RadioGroup
+                  value={form.watch("gender")}
+                  onValueChange={(v) =>
+                    form.setValue("gender", v as PersonalInput["gender"], {
+                      shouldValidate: true,
+                    })
+                  }
+                  className="flex gap-6 pt-1"
+                >
+                  {(["male", "female", "other"] as const).map((g) => (
+                    <div key={g} className="flex items-center gap-2">
+                      <RadioGroupItem value={g} id={`gender-${g}`} />
+                      <Label htmlFor={`gender-${g}`} className="capitalize">{g}</Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+                {err.gender && <p className="text-destructive text-xs">{err.gender.message}</p>}
               </div>
             </motion.div>
           )}
@@ -241,8 +202,8 @@ export function CommitteeWizard({ events }: { events: EventRow[] }) {
               transition={{ duration: 0.3 }}
             >
               <p className="text-muted-foreground mb-4 text-sm">
-                Pick the events you want to help run or take part in. Optional —
-                you can skip this and be assigned later.
+                Pick the event(s) you want to help run. You can skip this and be
+                assigned by the coordinators instead.
               </p>
               <EventsSelect
                 events={events}
@@ -262,10 +223,10 @@ export function CommitteeWizard({ events }: { events: EventRow[] }) {
               transition={{ duration: 0.3 }}
             >
               <p className="text-muted-foreground mb-6 text-center text-sm">
-                This photo goes on your committee ID card. Use the background
-                remover for a clean transparent cut-out.
+                Upload a clear photo of yourself — the background is removed
+                automatically and the result becomes your committee ID photo.
               </p>
-              <PhotoUpload onChange={(blob) => setPhoto(blob)} />
+              <PhotoUpload onChange={setPhoto} />
             </motion.div>
           )}
         </AnimatePresence>

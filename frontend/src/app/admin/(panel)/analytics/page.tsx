@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AnalyticsPage() {
   const charts = await getDashboardCharts();
-  let committee: { data: { department: string }[] | null } = { data: [] };
+  let committee: { data: { duty: string | null }[] | null } = { data: [] };
   let payments: {
     data: { amount: number; status: string; verified_at: string | null; created_at: string }[] | null;
   } = { data: [] };
@@ -24,7 +24,7 @@ export default async function AnalyticsPage() {
   try {
     const supabase = await createServerSupabase();
     [committee, payments, regs] = await Promise.all([
-      supabase.from("committee_members").select("department"),
+      supabase.from("committee_members").select("duty"),
       supabase
         .from("payments")
         .select("amount, status, verified_at, created_at")
@@ -35,12 +35,13 @@ export default async function AnalyticsPage() {
     // Supabase unreachable (preview mode) — charts render their empty states.
   }
 
-  // Department participation (committee members per department)
-  const deptMap = new Map<string, number>();
+  // Volunteer participation by preferred duty
+  const dutyMap = new Map<string, number>();
   for (const row of committee.data ?? []) {
-    deptMap.set(row.department, (deptMap.get(row.department) ?? 0) + 1);
+    const duty = row.duty || "Unassigned";
+    dutyMap.set(duty, (dutyMap.get(duty) ?? 0) + 1);
   }
-  const departments = [...deptMap.entries()].map(([name, value]) => ({ name, value }));
+  const departments = [...dutyMap.entries()].map(([name, value]) => ({ name, value }));
 
   // Revenue by day (verified payments over the last 14 days)
   const since = new Date();
@@ -109,7 +110,7 @@ export default async function AnalyticsPage() {
         <div className="space-y-4">
           <section className="glass-card rounded-2xl p-5">
             <h2 className="mb-4 text-sm font-semibold text-white">
-              Committee by department
+              Volunteers by duty
             </h2>
             {departments.length > 0 ? (
               <DepartmentPieChart data={departments} />

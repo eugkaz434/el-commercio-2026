@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { Check, Download, Loader2, RefreshCw, Search, X } from "lucide-react";
+import {
+  Check,
+  Download,
+  ImageDown,
+  Loader2,
+  RefreshCw,
+  Search,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
 import { exportCsv } from "@/lib/export";
+import { triggerDownload } from "@/lib/export";
 import { useDebounce } from "@/hooks/use-debounce";
 import { COMMITTEES } from "@/lib/constants";
 import type { CommitteeMember } from "@/types/database";
@@ -25,6 +34,11 @@ const statusTone: Record<string, string> = {
   pending: "border-gold/40 text-gold",
   rejected: "border-red-400/40 text-red-300",
 };
+
+const eventTitles = (m: CommitteeMember) =>
+  (m.event_registrations ?? [])
+    .map((r) => r.events?.title)
+    .filter((t): t is string => Boolean(t));
 
 export function CommitteeManager() {
   const [rows, setRows] = useState<CommitteeMember[]>([]);
@@ -37,10 +51,10 @@ export function CommitteeManager() {
     setLoading(true);
     const { data, error } = await createClient()
       .from("committee_members")
-      .select("*")
+      .select("*, event_registrations(events(title))")
       .order("created_at", { ascending: false });
     if (error) toast.error("Could not load committee members.");
-    setRows(data ?? []);
+    setRows((data as CommitteeMember[]) ?? []);
     setLoading(false);
   }, []);
 
@@ -54,7 +68,7 @@ export function CommitteeManager() {
       const matchesStatus = status === "all" || r.status === status;
       const matchesQuery =
         q === "" ||
-        [r.name, r.admission_number, r.department, r.class, r.registration_id]
+        [r.name, r.email, r.duty ?? "", r.registration_id, ...eventTitles(r)]
           .join(" ")
           .toLowerCase()
           .includes(q);
@@ -74,6 +88,24 @@ export function CommitteeManager() {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
 
+  const downloadPhoto = async (m: CommitteeMember) => {
+    const url = m.processed_photo_url ?? m.photo_url;
+    if (!url) {
+      toast.error("No photo on file.");
+      return;
+    }
+    try {
+      const res = await fetch(url);
+      const blob = await res.blob();
+      triggerDownload(
+        blob,
+        `${m.name.replaceAll(" ", "-").toLowerCase()}-id-photo.png`
+      );
+    } catch {
+      toast.error("Download failed.");
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -82,9 +114,9 @@ export function CommitteeManager() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name, admission no, class…"
+            placeholder="Search name, email, duty, event…"
             className="pl-9"
-            aria-label="Search committee members"
+            aria-label="Search committee volunteers"
           />
         </div>
         <Select value={status} onValueChange={setStatus}>
@@ -109,12 +141,13 @@ export function CommitteeManager() {
               filtered.map((r) => ({
                 "Registration ID": r.registration_id,
                 Name: r.name,
-                "Admission no": r.admission_number,
-                Department: r.department,
-                Class: r.class,
                 Email: r.email,
+                Gender: r.gender,
+                Duty: r.duty ?? "",
+                Events: eventTitles(r).join("; "),
                 Status: r.status,
-                Committee: r.assigned_committee ?? "",
+                "Assigned committee": r.assigned_committee ?? "",
+                "Photo URL": r.processed_photo_url ?? r.photo_url ?? "",
               })),
               "el-commercio-committee"
             )
@@ -130,87 +163,125 @@ export function CommitteeManager() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="glass-card text-muted-foreground rounded-2xl py-16 text-center text-sm">
-          No committee members match.
+          No committee volunteers match.
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((m) => (
-            <div key={m.id} className="glass-card rounded-2xl p-5">
-              <div className="flex items-start gap-4">
-                {m.photo_url ? (
-                  <Image
-                    src={m.photo_url}
-                    alt={m.name}
-                    width={56}
-                    height={56}
-                    className="size-14 rounded-xl border border-white/10 object-cover"
-                  />
-                ) : (
-                  <div className="bg-muted size-14 rounded-xl" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-white">{m.name}</p>
-                  <p className="text-muted-foreground text-xs">
-                    {m.department} · {m.class} · #{m.admission_number}
-                  </p>
-                  <p className="mt-1 font-mono text-xs text-gold">{m.registration_id}</p>
-                </div>
-                <Badge
-                  variant="outline"
-                  className={`font-mono text-[0.6rem] uppercase ${statusTone[m.status]}`}
-                >
-                  {m.status}
-                </Badge>
-              </div>
-
-              <div className="mt-4 space-y-3 border-t border-white/5 pt-4">
-                <Select
-                  value={m.assigned_committee ?? ""}
-                  onValueChange={(v) => {
-                    update(m.id, { assigned_committee: v });
-                    toast.success(`${m.name} → ${v}`);
-                  }}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Assign committee…" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {COMMITTEES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    className="flex-1 bg-emerald-600 text-white hover:bg-emerald-500"
-                    disabled={m.status === "approved"}
-                    onClick={() => {
-                      update(m.id, { status: "approved" });
-                      toast.success(`Approved ${m.name}.`);
-                    }}
-                  >
-                    <Check className="size-4" /> Approve
-                  </Button>
-                  <Button
-                    size="sm"
+          {filtered.map((m) => {
+            const events = eventTitles(m);
+            return (
+              <div key={m.id} className="glass-card rounded-2xl p-5">
+                <div className="flex items-start gap-4">
+                  {m.processed_photo_url || m.photo_url ? (
+                    <Image
+                      src={m.processed_photo_url ?? m.photo_url!}
+                      alt={m.name}
+                      width={56}
+                      height={56}
+                      className="size-14 rounded-xl border border-white/10 bg-white/5 object-cover"
+                    />
+                  ) : (
+                    <div className="bg-muted size-14 rounded-xl" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-white">{m.name}</p>
+                    <p className="text-muted-foreground truncate text-xs">{m.email}</p>
+                    <p className="mt-1 font-mono text-xs text-gold">
+                      {m.registration_id}
+                    </p>
+                  </div>
+                  <Badge
                     variant="outline"
-                    className="flex-1 border-red-400/30 text-red-300 hover:bg-red-500/10"
-                    disabled={m.status === "rejected"}
-                    onClick={() => {
-                      update(m.id, { status: "rejected" });
-                      toast(`Rejected ${m.name}.`);
+                    className={`font-mono text-[0.6rem] uppercase ${statusTone[m.status]}`}
+                  >
+                    {m.status}
+                  </Badge>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {m.duty && (
+                    <Badge
+                      variant="outline"
+                      className="border-sky/40 text-[0.6rem] text-sky uppercase"
+                    >
+                      duty: {m.duty}
+                    </Badge>
+                  )}
+                  {events.length > 0 ? (
+                    events.map((t) => (
+                      <Badge
+                        key={t}
+                        variant="outline"
+                        className="border-white/15 text-[0.6rem] text-silver"
+                      >
+                        {t}
+                      </Badge>
+                    ))
+                  ) : (
+                    <span className="text-muted-foreground text-xs">
+                      No events picked
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-4 space-y-3 border-t border-white/5 pt-4">
+                  <Select
+                    value={m.assigned_committee ?? ""}
+                    onValueChange={(v) => {
+                      update(m.id, { assigned_committee: v });
+                      toast.success(`${m.name} → ${v}`);
                     }}
                   >
-                    <X className="size-4" /> Reject
-                  </Button>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Assign committee…" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {COMMITTEES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      className="flex-1 bg-emerald-600 text-white hover:bg-emerald-500"
+                      disabled={m.status === "approved"}
+                      onClick={() => {
+                        update(m.id, { status: "approved" });
+                        toast.success(`Approved ${m.name}.`);
+                      }}
+                    >
+                      <Check className="size-4" /> Approve
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 border-red-400/30 text-red-300 hover:bg-red-500/10"
+                      disabled={m.status === "rejected"}
+                      onClick={() => {
+                        update(m.id, { status: "rejected" });
+                        toast(`Rejected ${m.name}.`);
+                      }}
+                    >
+                      <X className="size-4" /> Reject
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-white/15"
+                      onClick={() => downloadPhoto(m)}
+                      aria-label={`Download ${m.name}'s photo`}
+                    >
+                      <ImageDown className="size-4" />
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

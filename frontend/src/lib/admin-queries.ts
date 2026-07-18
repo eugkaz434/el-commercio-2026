@@ -76,7 +76,7 @@ async function fetchDashboardStats() {
       .limit(5),
     supabase
       .from("committee_members")
-      .select("name, department, created_at, registration_id")
+      .select("name, duty, created_at, registration_id")
       .order("created_at", { ascending: false })
       .limit(5),
   ]);
@@ -100,7 +100,7 @@ async function fetchDashboardStats() {
     ...(recentCommittee.data ?? []).map((r) => ({
       kind: "committee" as const,
       title: r.name,
-      detail: r.department,
+      detail: r.duty ?? "Volunteer",
       id: r.registration_id,
       at: r.created_at,
     })),

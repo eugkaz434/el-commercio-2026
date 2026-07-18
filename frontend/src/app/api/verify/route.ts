@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   if (isCommittee) {
     const { data } = await supabase
       .from("committee_members")
-      .select("name, department, class, status, registration_id, id")
+      .select("name, duty, status, registration_id, id")
       .eq("registration_id", id)
       .maybeSingle();
     if (!data) {
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
       type: "committee",
       registration_id: data.registration_id,
       name: data.name,
-      detail: `${data.department} · ${data.class}`,
+      detail: data.duty ? `Volunteer · ${data.duty}` : "Committee volunteer",
       status: data.status,
       events: (regs ?? []).map((r) => ({
         title: (r.events as unknown as { title: string })?.title ?? "",
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
 
   const { data } = await supabase
     .from("participants")
-    .select("name, school, state, payment_status, registration_id, id")
+    .select("name, school, payment_status, registration_id, id")
     .eq("registration_id", id)
     .maybeSingle();
   if (!data) {
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
     type: "participant",
     registration_id: data.registration_id,
     name: data.name,
-    detail: `${data.school} · ${data.state}`,
+    detail: data.school,
     status: data.payment_status,
     events: (regs ?? []).map((r) => ({
       title: (r.events as unknown as { title: string })?.title ?? "",

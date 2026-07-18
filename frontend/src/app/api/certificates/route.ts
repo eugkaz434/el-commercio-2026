@@ -31,27 +31,27 @@ export async function POST(request: Request) {
   if (isCommittee) {
     const { data } = await supabase
       .from("committee_members")
-      .select("id, name, department, class, status")
+      .select("id, name, duty, status")
       .eq("registration_id", id)
       .maybeSingle();
     if (!data) {
       return NextResponse.json({ error: "Registration not found." }, { status: 404 });
     }
     name = data.name;
-    detail = `${data.department} · ${data.class} · Chavara Public School, Pala`;
+    detail = "Committee Volunteer · Chavara Public School, Pala";
     eligible = data.status === "approved";
     regFilter = { column: "committee_member_id", value: data.id };
   } else {
     const { data } = await supabase
       .from("participants")
-      .select("id, name, school, state, payment_status")
+      .select("id, name, school, payment_status")
       .eq("registration_id", id)
       .maybeSingle();
     if (!data) {
       return NextResponse.json({ error: "Registration not found." }, { status: 404 });
     }
     name = data.name;
-    detail = `${data.school}, ${data.state}`;
+    detail = data.school;
     eligible = data.payment_status === "verified";
     regFilter = { column: "participant_id", value: data.id };
   }

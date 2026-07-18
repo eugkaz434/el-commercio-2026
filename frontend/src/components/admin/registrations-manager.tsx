@@ -71,12 +71,17 @@ export function RegistrationsManager() {
     setLoading(true);
     const { data, error } = await createClient()
       .from("participants")
-      .select("*")
+      .select("*, event_registrations(events(title))")
       .order("created_at", { ascending: false });
     if (error) toast.error("Could not load registrations.");
-    setRows(data ?? []);
+    setRows((data as Participant[]) ?? []);
     setLoading(false);
   }, []);
+
+  const eventTitles = (r: Participant) =>
+    (r.event_registrations ?? [])
+      .map((er) => er.events?.title)
+      .filter((t): t is string => Boolean(t));
 
   useEffect(() => {
     load();
@@ -88,7 +93,7 @@ export function RegistrationsManager() {
       const matchesStatus = status === "all" || r.payment_status === status;
       const matchesQuery =
         q === "" ||
-        [r.name, r.school, r.email, r.registration_id, r.state]
+        [r.name, r.school, r.email, r.registration_id, ...eventTitles(r)]
           .join(" ")
           .toLowerCase()
           .includes(q);
@@ -101,10 +106,9 @@ export function RegistrationsManager() {
       "Registration ID": r.registration_id,
       Name: r.name,
       School: r.school,
-      State: r.state,
-      Phone: r.phone ?? "",
       Email: r.email,
       Gender: r.gender,
+      Events: eventTitles(r).join("; "),
       "Payment status": r.payment_status,
       "Registered at": new Date(r.created_at).toLocaleString("en-IN"),
     }));
@@ -117,8 +121,6 @@ export function RegistrationsManager() {
       .update({
         name: editing.name,
         school: editing.school,
-        state: editing.state,
-        phone: editing.phone,
         email: editing.email,
         payment_status: editing.payment_status,
       })
@@ -198,7 +200,7 @@ export function RegistrationsManager() {
               <TableHead>ID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead className="hidden md:table-cell">School</TableHead>
-              <TableHead className="hidden lg:table-cell">Contact</TableHead>
+              <TableHead className="hidden lg:table-cell">Events</TableHead>
               <TableHead>Payment</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -228,11 +230,24 @@ export function RegistrationsManager() {
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     <p className="text-sm">{r.school}</p>
-                    <p className="text-muted-foreground text-xs">{r.state}</p>
+                    <p className="text-muted-foreground text-xs">{r.email}</p>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
-                    <p className="text-sm">{r.email}</p>
-                    <p className="text-muted-foreground text-xs">{r.phone ?? "—"}</p>
+                    <div className="flex max-w-56 flex-wrap gap-1">
+                      {eventTitles(r).length > 0 ? (
+                        eventTitles(r).map((t) => (
+                          <Badge
+                            key={t}
+                            variant="outline"
+                            className="border-white/15 text-[0.6rem] text-silver"
+                          >
+                            {t}
+                          </Badge>
+                        ))
+                      ) : (
+                        <span className="text-muted-foreground text-xs">—</span>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -287,20 +302,6 @@ export function RegistrationsManager() {
                 <Input
                   value={editing.school}
                   onChange={(e) => setEditing({ ...editing, school: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>State</Label>
-                <Input
-                  value={editing.state}
-                  onChange={(e) => setEditing({ ...editing, state: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Phone</Label>
-                <Input
-                  value={editing.phone ?? ""}
-                  onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
                 />
               </div>
               <div className="space-y-2">

@@ -10,30 +10,16 @@ import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { StepIndicator } from "@/components/register/step-indicator";
 import { EventsSelect } from "@/components/register/events-select";
 import { PaymentStep } from "@/components/register/payment-step";
 import { Confirmation } from "@/components/register/confirmation";
-import { INDIAN_STATES } from "@/lib/constants";
 import type { EventRow, PaymentSettings } from "@/types/database";
 
 const detailsSchema = z.object({
   name: z.string().min(2, "Enter your full name"),
   school: z.string().min(2, "Enter your school name"),
-  state: z.string().min(1, "Select your state"),
-  phone: z
-    .string()
-    .regex(/^[0-9+\-() ]{7,15}$/, "Enter a valid phone number")
-    .optional()
-    .or(z.literal("")),
   email: z.string().email("Enter a valid email"),
   gender: z.enum(["male", "female", "other"], { message: "Select a gender" }),
 });
@@ -72,8 +58,6 @@ export function ParticipantForm({
     defaultValues: {
       name: "",
       school: "",
-      state: "Kerala",
-      phone: "",
       email: "",
       gender: undefined,
     },
@@ -179,37 +163,6 @@ export function ParticipantForm({
                   {...form.register("school")}
                 />
                 {err.school && <p className="text-destructive text-xs">{err.school.message}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label>State</Label>
-                <Select
-                  value={form.watch("state")}
-                  onValueChange={(v) => form.setValue("state", v, { shouldValidate: true })}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select state" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-64">
-                    {INDIAN_STATES.map((s) => (
-                      <SelectItem key={s} value={s}>{s}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {err.state && <p className="text-destructive text-xs">{err.state.message}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="p-phone">
-                  Phone <span className="text-muted-foreground">(optional)</span>
-                </Label>
-                <Input
-                  id="p-phone"
-                  type="tel"
-                  placeholder="+91 …"
-                  {...form.register("phone")}
-                />
-                {err.phone && <p className="text-destructive text-xs">{err.phone.message}</p>}
               </div>
 
               <div className="space-y-2 sm:col-span-2">
