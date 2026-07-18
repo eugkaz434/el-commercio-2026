@@ -6,6 +6,9 @@ import {
   MAX_UPLOAD_BYTES,
   generateRegistrationId,
 } from "@/lib/constants";
+import { isLocalMode } from "@/lib/mode";
+import { localCreateCommittee } from "@/lib/local-db";
+import { saveLocalImage, extFromType } from "@/lib/local-db/storage";
 
 export async function POST(request: Request) {
   let form: FormData;
@@ -48,8 +51,35 @@ export async function POST(request: Request) {
     processedPhoto.size > 0 &&
     processedPhoto.size <= MAX_UPLOAD_BYTES * 2;
 
-  const supabase = createAdminClient();
   const data = parsed.data;
+
+  // Local mode: save images to public/uploads and store in the JSON database.
+  if (isLocalMode()) {
+    const photoUrl = await saveLocalImage(
+      "committee",
+      photo,
+      extFromType(photo.type || "image/jpeg")
+    );
+    let processedUrl: string | null = null;
+    if (hasProcessed) {
+      processedUrl = await saveLocalImage("committee", processedPhoto, "png");
+    }
+    const result = await localCreateCommittee({
+      name: data.name,
+      duty: data.duty || null,
+      email: data.email,
+      gender: data.gender,
+      event_ids: data.event_ids,
+      photo_url: photoUrl,
+      processed_photo_url: processedUrl,
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: 409 });
+    }
+    return NextResponse.json(result);
+  }
+
+  const supabase = createAdminClient();
 
   // Duplicate guard — one volunteer registration per email.
   const { data: existing } = await supabase

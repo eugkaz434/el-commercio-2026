@@ -46,7 +46,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { createClient } from "@/lib/supabase/client";
 import { exportCsv, exportXlsx } from "@/lib/export";
 import { useDebounce } from "@/hooks/use-debounce";
 import type { Participant } from "@/types/database";
@@ -69,12 +68,14 @@ export function RegistrationsManager() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await createClient()
-      .from("participants")
-      .select("*, event_registrations(events(title))")
-      .order("created_at", { ascending: false });
-    if (error) toast.error("Could not load registrations.");
-    setRows((data as Participant[]) ?? []);
+    try {
+      const res = await fetch("/api/admin/registrations");
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      setRows((json.rows as Participant[]) ?? []);
+    } catch {
+      toast.error("Could not load registrations.");
+    }
     setLoading(false);
   }, []);
 
@@ -116,17 +117,21 @@ export function RegistrationsManager() {
   const saveEdit = async () => {
     if (!editing) return;
     setSaving(true);
-    const { error } = await createClient()
-      .from("participants")
-      .update({
-        name: editing.name,
-        school: editing.school,
-        email: editing.email,
-        payment_status: editing.payment_status,
-      })
-      .eq("id", editing.id);
+    const res = await fetch("/api/admin/registrations", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: editing.id,
+        patch: {
+          name: editing.name,
+          school: editing.school,
+          email: editing.email,
+          payment_status: editing.payment_status,
+        },
+      }),
+    });
     setSaving(false);
-    if (error) {
+    if (!res.ok) {
       toast.error("Save failed.");
       return;
     }
@@ -137,11 +142,12 @@ export function RegistrationsManager() {
 
   const confirmDelete = async () => {
     if (!deleting) return;
-    const { error } = await createClient()
-      .from("participants")
-      .delete()
-      .eq("id", deleting.id);
-    if (error) {
+    const res = await fetch("/api/admin/registrations", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: deleting.id }),
+    });
+    if (!res.ok) {
       toast.error("Delete failed.");
       return;
     }

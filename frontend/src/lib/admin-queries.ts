@@ -1,4 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import { isLocalMode } from "@/lib/mode";
 
 export type DashboardStats = Awaited<ReturnType<typeof fetchDashboardStats>>;
 
@@ -23,6 +24,10 @@ const EMPTY_STATS = {
 
 /** Server-side aggregates for the admin dashboard (RLS: admin session). */
 export async function getDashboardStats(): Promise<typeof EMPTY_STATS> {
+  if (isLocalMode()) {
+    const { localGetStats } = await import("@/lib/local-db");
+    return localGetStats();
+  }
   try {
     return await fetchDashboardStats();
   } catch {
@@ -127,6 +132,10 @@ export async function getDashboardCharts(): Promise<{
   daily: { date: string; label: string; count: number }[];
   perEvent: { name: string; count: number }[];
 }> {
+  if (isLocalMode()) {
+    const { localGetCharts } = await import("@/lib/local-db");
+    return localGetCharts();
+  }
   try {
     return await fetchDashboardCharts();
   } catch {

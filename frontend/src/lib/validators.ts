@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const committeeSchema = z.object({
   name: z.string().min(2, "Enter your full name"),
-  duty: z.string().optional().or(z.literal("")),
+  duty: z.string().nullish(),
   email: z.string().email("Enter a valid email"),
   gender: z.enum(["male", "female", "other"], {
     message: "Select a gender",
@@ -20,7 +20,7 @@ export const participantSchema = z.object({
     message: "Select a gender",
   }),
   event_ids: z.array(z.string().uuid()).min(1, "Pick at least one event"),
-  upi_reference: z.string().optional().or(z.literal("")),
+  upi_reference: z.string().nullish(),
   screenshot_url: z.string().nullable().optional(),
 });
 

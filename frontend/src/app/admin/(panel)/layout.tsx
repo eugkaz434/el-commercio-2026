@@ -1,28 +1,34 @@
 import { redirect } from "next/navigation";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { isLocalMode } from "@/lib/mode";
+import { hasLocalAdminSession } from "@/lib/local-db/auth";
 
 /**
- * Admin shell: middleware already requires a session; this layout adds the
- * admins-table membership check so a random authenticated user can't browse.
+ * Admin shell: middleware already requires a session; this layout re-checks so
+ * a random authenticated user can't browse. Local mode uses the local cookie.
  */
 export default async function AdminPanelLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
+  if (isLocalMode()) {
+    if (!(await hasLocalAdminSession())) redirect("/admin/login");
+  } else {
+    const supabase = await createServerSupabase();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) redirect("/admin/login");
 
-  const { data: adminRow } = await supabase
-    .from("admins")
-    .select("id")
-    .eq("auth_user_id", user.id)
-    .maybeSingle();
-  if (!adminRow) redirect("/admin/login");
+    const { data: adminRow } = await supabase
+      .from("admins")
+      .select("id")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+    if (!adminRow) redirect("/admin/login");
+  }
 
   return (
     <div className="flex min-h-svh flex-col lg:flex-row">

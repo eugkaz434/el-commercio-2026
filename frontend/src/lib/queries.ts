@@ -1,4 +1,6 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import { isLocalMode } from "@/lib/mode";
+import { localGetEvents, localGetEventBySlug } from "@/lib/local-db";
 import type {
   Announcement,
   EventRow,
@@ -10,6 +12,7 @@ import type {
 /** Public content queries. Every helper degrades to [] when Supabase is unset. */
 
 export async function getEvents(): Promise<EventRow[]> {
+  if (isLocalMode()) return localGetEvents();
   try {
     const supabase = await createServerSupabase();
     const { data } = await supabase
@@ -24,6 +27,7 @@ export async function getEvents(): Promise<EventRow[]> {
 }
 
 export async function getEventBySlug(slug: string): Promise<EventRow | null> {
+  if (isLocalMode()) return localGetEventBySlug(slug);
   try {
     const supabase = await createServerSupabase();
     const { data } = await supabase
@@ -38,6 +42,10 @@ export async function getEventBySlug(slug: string): Promise<EventRow | null> {
 }
 
 export async function getFeaturedEvents(): Promise<EventRow[]> {
+  if (isLocalMode()) {
+    const events = await localGetEvents();
+    return events.filter((e) => e.is_featured).slice(0, 4);
+  }
   try {
     const supabase = await createServerSupabase();
     const { data } = await supabase

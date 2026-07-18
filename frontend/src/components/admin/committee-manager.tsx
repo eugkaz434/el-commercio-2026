@@ -22,9 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createClient } from "@/lib/supabase/client";
-import { exportCsv } from "@/lib/export";
-import { triggerDownload } from "@/lib/export";
+import { exportCsv, triggerDownload } from "@/lib/export";
 import { useDebounce } from "@/hooks/use-debounce";
 import { COMMITTEES } from "@/lib/constants";
 import type { CommitteeMember } from "@/types/database";
@@ -49,12 +47,14 @@ export function CommitteeManager() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await createClient()
-      .from("committee_members")
-      .select("*, event_registrations(events(title))")
-      .order("created_at", { ascending: false });
-    if (error) toast.error("Could not load committee members.");
-    setRows((data as CommitteeMember[]) ?? []);
+    try {
+      const res = await fetch("/api/admin/committee");
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      setRows((json.rows as CommitteeMember[]) ?? []);
+    } catch {
+      toast.error("Could not load committee members.");
+    }
     setLoading(false);
   }, []);
 
@@ -77,11 +77,12 @@ export function CommitteeManager() {
   }, [rows, debounced, status]);
 
   const update = async (id: string, patch: Partial<CommitteeMember>) => {
-    const { error } = await createClient()
-      .from("committee_members")
-      .update(patch)
-      .eq("id", id);
-    if (error) {
+    const res = await fetch("/api/admin/committee", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, patch }),
+    });
+    if (!res.ok) {
       toast.error("Update failed.");
       return;
     }

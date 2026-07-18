@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { isLocalMode } from "@/lib/mode";
 import { cn } from "@/lib/utils";
 
 export const adminNav = [
@@ -39,7 +40,11 @@ export function AdminSidebar() {
   const [open, setOpen] = useState(false);
 
   const signOut = async () => {
-    await createClient().auth.signOut();
+    if (isLocalMode()) {
+      await fetch("/api/admin/local-logout", { method: "POST" });
+    } else {
+      await createClient().auth.signOut();
+    }
     router.push("/admin/login");
     router.refresh();
   };

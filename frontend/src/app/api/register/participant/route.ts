@@ -6,6 +6,8 @@ import {
   MAX_UPLOAD_BYTES,
   generateRegistrationId,
 } from "@/lib/constants";
+import { isLocalMode } from "@/lib/mode";
+import { localCreateParticipant } from "@/lib/local-db";
 
 export async function POST(request: Request) {
   let form: FormData;
@@ -31,8 +33,25 @@ export async function POST(request: Request) {
     );
   }
 
-  const supabase = createAdminClient();
   const data = parsed.data;
+
+  // Local mode: store in the on-disk JSON database, no Supabase needed.
+  if (isLocalMode()) {
+    const result = await localCreateParticipant({
+      name: data.name,
+      school: data.school,
+      email: data.email,
+      gender: data.gender,
+      event_ids: data.event_ids,
+      upi_reference: data.upi_reference ?? undefined,
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: 409 });
+    }
+    return NextResponse.json(result);
+  }
+
+  const supabase = createAdminClient();
 
   // Duplicate guard — same email registering twice.
   const { data: existing } = await supabase
