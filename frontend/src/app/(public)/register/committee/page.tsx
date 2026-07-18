@@ -26,7 +26,7 @@ export default async function CommitteeRegisterPage() {
               Join the <span className="text-gradient-gold">committee</span>
             </>
           }
-          sub="Run the trading floor. Three quick steps: your details, your events, your ID photo."
+          sub="Three quick steps — details, events, photo."
         />
         <CommitteeWizard events={events} />
       </div>

@@ -17,8 +17,7 @@ const options = [
     icon: Users,
     eyebrow: "Chavara students",
     title: "Committee volunteer",
-    description:
-      "Help run the fest. Pick your events and preferred duty, and upload your photo — we cut the background automatically for your ID card.",
+    description: "Help run the fest as a student volunteer.",
     fields: ["Name", "Event", "Duty (optional)", "Gender", "Email", "Photo"],
     cta: "Join the committee",
     accent: true,
@@ -28,8 +27,7 @@ const options = [
     icon: School,
     eyebrow: "All schools",
     title: "Participant",
-    description:
-      "Compete in the events. Register, pay by UPI, and get your QR entry pass instantly — no photo needed.",
+    description: "Compete in the events. Open to all schools.",
     fields: ["Name", "School", "Event", "Gender", "Email"],
     cta: "Register to compete",
     accent: false,

@@ -202,8 +202,7 @@ export function CommitteeWizard({ events }: { events: EventRow[] }) {
               transition={{ duration: 0.3 }}
             >
               <p className="text-muted-foreground mb-4 text-sm">
-                Pick the event(s) you want to help run. You can skip this and be
-                assigned by the coordinators instead.
+                Pick your event — optional.
               </p>
               <EventsSelect
                 events={events}
@@ -223,8 +222,7 @@ export function CommitteeWizard({ events }: { events: EventRow[] }) {
               transition={{ duration: 0.3 }}
             >
               <p className="text-muted-foreground mb-6 text-center text-sm">
-                Upload a clear photo of yourself — the background is removed
-                automatically and the result becomes your committee ID photo.
+                Upload a clear photo of yourself.
               </p>
               <PhotoUpload onChange={setPhoto} />
             </motion.div>

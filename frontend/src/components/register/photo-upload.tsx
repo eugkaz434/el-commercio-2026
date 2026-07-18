@@ -74,11 +74,9 @@ export function PhotoUpload({
       });
       setProcessed(true);
       onChange({ original: file, processed: blob });
-      toast.success("Background removed — this is your ID photo.");
+      toast.success("Background removed.");
     } catch {
-      toast.error(
-        "Background removal is offline right now. Your original photo will be used."
-      );
+      toast.error("Couldn't process the photo. Your original will be used.");
     } finally {
       setProcessing(false);
     }
