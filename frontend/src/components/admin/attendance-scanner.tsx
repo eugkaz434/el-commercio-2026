@@ -6,11 +6,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { QrScanner } from "@/components/verify/qr-scanner";
-import { createClient } from "@/lib/supabase/client";
 
 /**
  * Gate tool: scan (or type) a registration ID and mark every event
- * registration under it as attended. Runs on the admin's RLS session.
+ * registration under it as attended, via the admin attendance API.
  */
 export function AttendanceScanner() {
   const [manualId, setManualId] = useState("");
@@ -26,33 +25,22 @@ export function AttendanceScanner() {
     if (busy) return;
     setBusy(true);
     try {
-      const supabase = createClient();
-      const isCommittee = id.includes("-C-");
-      const table = isCommittee ? "committee_members" : "participants";
-      const fk = isCommittee ? "committee_member_id" : "participant_id";
+      const res = await fetch("/api/admin/attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Could not mark attendance.");
 
-      const { data: person } = await supabase
-        .from(table)
-        .select("id, name")
-        .eq("registration_id", id)
-        .maybeSingle();
-      if (!person) {
-        toast.error(`${id} not found.`);
-        return;
-      }
-
-      const { data: updated, error } = await supabase
-        .from("event_registrations")
-        .update({ attended: true, attended_at: new Date().toISOString() })
-        .eq(fk, person.id)
-        .select("id");
-      if (error) throw error;
-
-      const count = updated?.length ?? 0;
-      setLog((prev) => [{ id, name: person.name, count }, ...prev].slice(0, 12));
-      toast.success(`${person.name} marked present (${count} events).`);
-    } catch {
-      toast.error("Could not mark attendance.");
+      setLog((prev) =>
+        [{ id, name: json.name, count: json.count }, ...prev].slice(0, 12)
+      );
+      toast.success(`${json.name} marked present (${json.count} events).`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not mark attendance."
+      );
     } finally {
       setBusy(false);
     }

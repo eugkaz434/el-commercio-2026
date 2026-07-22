@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isLocalMode } from "@/lib/mode";
+import { localVerify } from "@/lib/local-db";
 
 /**
  * Public registration lookup by human ID (ELC26-C-xxxx / ELC26-P-xxxx).
@@ -14,6 +16,11 @@ export async function GET(request: Request) {
       { valid: false, error: "Not a valid EL COMMERCIO registration ID." },
       { status: 400 }
     );
+  }
+
+  if (isLocalMode()) {
+    const result = await localVerify(id);
+    return NextResponse.json(result, { status: result.valid ? 200 : 404 });
   }
 
   const supabase = createAdminClient();

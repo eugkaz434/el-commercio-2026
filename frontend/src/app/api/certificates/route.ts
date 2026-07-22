@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isLocalMode } from "@/lib/mode";
+import { localCertificate } from "@/lib/local-db";
 
 /**
  * Certificate eligibility lookup. Participation certificates require a
@@ -20,6 +22,14 @@ export async function POST(request: Request) {
       { error: "Enter a valid registration ID (e.g. ELC26-P-1234)." },
       { status: 400 }
     );
+  }
+
+  if (isLocalMode()) {
+    const result = await localCertificate(id);
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: 400 });
+    }
+    return NextResponse.json(result);
   }
 
   const supabase = createAdminClient();

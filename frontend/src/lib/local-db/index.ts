@@ -206,6 +206,111 @@ export async function localUpdateCommittee(
   });
 }
 
+/** Registration lookup for the public /verify page. */
+export async function localVerify(id: string) {
+  const db = await getDb();
+  const isCommittee = id.includes("-C-");
+  if (isCommittee) {
+    const m = db.committee_members.find((x) => x.registration_id === id);
+    if (!m) return { valid: false as const, error: "Registration not found." };
+    return {
+      valid: true as const,
+      type: "committee" as const,
+      registration_id: m.registration_id,
+      name: m.name,
+      detail: m.duty ? `Volunteer · ${m.duty}` : "Committee volunteer",
+      status: m.status,
+      events: db.event_registrations
+        .filter((r) => r.committee_member_id === m.id)
+        .map((r) => ({
+          title: db.events.find((e) => e.id === r.event_id)?.title ?? "",
+          attended: r.attended,
+        })),
+    };
+  }
+  const p = db.participants.find((x) => x.registration_id === id);
+  if (!p) return { valid: false as const, error: "Registration not found." };
+  return {
+    valid: true as const,
+    type: "participant" as const,
+    registration_id: p.registration_id,
+    name: p.name,
+    detail: p.school,
+    status: p.payment_status,
+    events: db.event_registrations
+      .filter((r) => r.participant_id === p.id)
+      .map((r) => ({
+        title: db.events.find((e) => e.id === r.event_id)?.title ?? "",
+        attended: r.attended,
+      })),
+  };
+}
+
+/** Certificate eligibility + events for the public /certificates page. */
+export async function localCertificate(id: string) {
+  const db = await getDb();
+  const isCommittee = id.includes("-C-");
+  let name: string, detail: string, eligible: boolean, ownerId: string;
+  let key: "committee_member_id" | "participant_id";
+
+  if (isCommittee) {
+    const m = db.committee_members.find((x) => x.registration_id === id);
+    if (!m) return { error: "Registration not found." as string };
+    name = m.name;
+    detail = "Committee Volunteer · Chavara Public School, Pala";
+    eligible = m.status === "approved";
+    ownerId = m.id;
+    key = "committee_member_id";
+  } else {
+    const p = db.participants.find((x) => x.registration_id === id);
+    if (!p) return { error: "Registration not found." as string };
+    name = p.name;
+    detail = p.school;
+    eligible = p.payment_status === "verified";
+    ownerId = p.id;
+    key = "participant_id";
+  }
+
+  if (!eligible) {
+    return {
+      error: isCommittee
+        ? "Certificates unlock once your committee registration is approved."
+        : "Certificates unlock once your payment is verified by the team.",
+    };
+  }
+
+  const events = db.event_registrations
+    .filter((r) => r[key] === ownerId)
+    .map((r) => db.events.find((e) => e.id === r.event_id)?.title)
+    .filter((t): t is string => Boolean(t));
+
+  if (events.length === 0) {
+    return { error: "No event registrations found for this ID." as string };
+  }
+  return { registration_id: id, name, detail, events };
+}
+
+/** Mark every event registration for a person as attended (gate scanner). */
+export async function localMarkAttendance(id: string) {
+  return mutateDb((db) => {
+    const isCommittee = id.includes("-C-");
+    const person = isCommittee
+      ? db.committee_members.find((x) => x.registration_id === id)
+      : db.participants.find((x) => x.registration_id === id);
+    if (!person) return { error: "Registration not found." as string };
+    const key = isCommittee ? "committee_member_id" : "participant_id";
+    let count = 0;
+    for (const r of db.event_registrations) {
+      if (r[key] === person.id) {
+        r.attended = true;
+        r.attended_at = new Date().toISOString();
+        count++;
+      }
+    }
+    return { name: person.name, count };
+  });
+}
+
 export async function localGetStats() {
   const db = await getDb();
   const todayStart = new Date();
