@@ -57,7 +57,7 @@ export default async function HomePage() {
       <Ticker items={tickerItems} />
       <About about={settings.about} />
       <Stats stats={settings.stats} />
-      <FeaturedEvents events={featured.length > 0 ? featured : events.slice(0, 4)} />
+      <FeaturedEvents events={featured.length > 0 ? featured : events.slice(0, 6)} />
       <Sponsors sponsors={sponsors} />
       <GalleryPreview images={gallery} />
       <Faq faq={settings.faq} />

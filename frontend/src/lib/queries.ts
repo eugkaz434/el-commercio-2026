@@ -44,7 +44,7 @@ export async function getEventBySlug(slug: string): Promise<EventRow | null> {
 export async function getFeaturedEvents(): Promise<EventRow[]> {
   if (isLocalMode()) {
     const events = await localGetEvents();
-    return events.filter((e) => e.is_featured).slice(0, 4);
+    return events.filter((e) => e.is_featured);
   }
   try {
     const supabase = await createServerSupabase();
@@ -53,8 +53,7 @@ export async function getFeaturedEvents(): Promise<EventRow[]> {
       .select("*")
       .eq("is_active", true)
       .eq("is_featured", true)
-      .order("sort_order")
-      .limit(4);
+      .order("sort_order");
     return data ?? [];
   } catch {
     return [];
