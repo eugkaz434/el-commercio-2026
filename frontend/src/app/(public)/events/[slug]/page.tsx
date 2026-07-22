@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AnimatedBlobs } from "@/components/shared/animated-blobs";
 import { Reveal } from "@/components/shared/motion";
+import { formatEventDate } from "@/lib/utils";
 import { getEventBySlug, getEvents } from "@/lib/queries";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -48,7 +49,7 @@ export default async function EventDetailPage({ params }: Props) {
       icon: CalendarDays,
       label: "Date",
       value: event.event_date
-        ? new Date(event.event_date).toLocaleDateString("en-IN", {
+        ? formatEventDate(event.event_date, {
             weekday: "short",
             day: "numeric",
             month: "long",

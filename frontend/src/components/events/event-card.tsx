@@ -6,6 +6,7 @@ import { CalendarDays, Clock, MapPin, Trophy, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fadeUp } from "@/components/shared/motion";
+import { formatEventDate } from "@/lib/utils";
 import type { EventRow } from "@/types/database";
 
 const categoryTone: Record<string, string> = {
@@ -56,14 +57,7 @@ export function EventCard({ event, index = 0 }: { event: EventRow; index?: numbe
       <dl className="text-muted-foreground mt-5 grid grid-cols-2 gap-2.5 text-xs">
         <div className="flex items-center gap-1.5">
           <CalendarDays className="size-3.5 text-sky" aria-hidden />
-          <dd>
-            {event.event_date
-              ? new Date(event.event_date).toLocaleDateString("en-IN", {
-                  day: "numeric",
-                  month: "short",
-                })
-              : "TBA"}
-          </dd>
+          <dd>{formatEventDate(event.event_date, { day: "numeric", month: "short" })}</dd>
         </div>
         <div className="flex items-center gap-1.5">
           <Clock className="size-3.5 text-sky" aria-hidden />
