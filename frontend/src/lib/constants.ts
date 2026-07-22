@@ -3,14 +3,16 @@ export const SCHOOL_NAME = "Chavara Public School, Pala";
 
 /** Duties a volunteer can offer to take on (optional pick at registration). */
 export const DUTIES = [
-  "Registration desk",
-  "Stage & events",
-  "Hospitality",
-  "Media & photography",
-  "Discipline",
-  "Technical support",
-  "Food & refreshments",
-  "Scorekeeping",
+  "Registration",
+  "Promotion",
+  "Food and food stall",
+  "Inauguration and prize distribution",
+  "Certificate arrangement and writing",
+  "Finance",
+  "Hospitality and first aid",
+  "Decor",
+  "Refreshments and volunteers",
+  "Media and marketing",
 ] as const;
 
 export const COMMITTEES = [
