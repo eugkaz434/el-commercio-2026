@@ -366,9 +366,12 @@ on conflict do nothing;
 
 -- ---------------------------------------------------------------------------
 -- ADMIN BOOTSTRAP
--- After creating your admin user in Authentication → Users (email + password),
--- run this with the user's UUID:
+-- 1. Create your admin login in  Authentication → Users → Add user
+--    (set an email + password, tick "Auto Confirm User").
+-- 2. Come back here, put that same email below, and run just these 3 lines.
+--    (No need to copy any UUID — it's looked up by email.)
 --
 --   insert into public.admins (auth_user_id, name)
---   values ('<auth-user-uuid>', 'Fest Admin');
+--   select id, 'Fest Admin' from auth.users
+--   where email = 'REPLACE-WITH-YOUR-ADMIN-EMAIL';
 -- ---------------------------------------------------------------------------
