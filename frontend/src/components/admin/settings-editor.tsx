@@ -74,11 +74,11 @@ const Loading = () => (
   </div>
 );
 
-/** Hero, countdown, about copy and stats. */
+/** Hero, countdown, about copy, stats and visible site branding. */
 export function HomepageSettings() {
   const { settings, setSettings } = useSettingsState();
   if (!settings) return <Loading />;
-  const { hero, countdown, about, stats } = settings;
+  const { hero, countdown, about, stats, contact } = settings;
 
   return (
     <div className="space-y-8">
@@ -216,6 +216,34 @@ export function HomepageSettings() {
           ))}
         </div>
         <SaveButton onSave={() => saveKey("about", settings.about)} />
+      </section>
+
+      <section className="glass-card space-y-4 rounded-2xl p-5">
+        <h3 className="text-sm font-semibold text-white">Branding & footer text</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Site title</Label>
+            <Input
+              value={contact.email ? contact.email : "EL COMERCIO 2026"}
+              disabled
+              className="opacity-70"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Footer intro</Label>
+            <Textarea
+              rows={2}
+              value={contact.address}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  contact: { ...contact, address: e.target.value },
+                })
+              }
+            />
+          </div>
+        </div>
+        <SaveButton onSave={() => saveKey("contact", settings.contact)} />
       </section>
 
       <section className="glass-card space-y-4 rounded-2xl p-5">

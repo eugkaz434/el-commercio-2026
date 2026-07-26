@@ -9,6 +9,7 @@ import { getSettings } from "@/lib/settings";
 
 export async function Footer() {
   const { contact } = await getSettings(["contact"]);
+  const brandLine = "The annual commerce fest of Chavara Public School, Pala. Two days of auctions, pitches and market mayhem.";
   const year = new Date().getFullYear();
 
   return (
@@ -22,10 +23,7 @@ export async function Footer() {
                 2026
               </span>
             </p>
-            <p className="text-muted-foreground mt-3 max-w-sm text-sm">
-              The annual commerce fest of Chavara Public School, Pala. Two days
-              of auctions, pitches and market mayhem.
-            </p>
+            <p className="text-muted-foreground mt-3 max-w-sm text-sm">{brandLine}</p>
             <div className="mt-5 flex gap-3">
               {[
                 { href: contact.instagram, icon: InstagramIcon, label: "Instagram" },

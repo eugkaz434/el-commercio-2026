@@ -6,6 +6,8 @@ import { AnimatedBlobs } from "@/components/shared/animated-blobs";
 import type { ContactSettings } from "@/types/database";
 
 export function ContactCta({ contact }: { contact: ContactSettings }) {
+  const heading = "Ready to enter the market?";
+  const subtext = "Slots for stage events close fast. Register now, or talk to the team if you have questions.";
   return (
     <section className="relative overflow-hidden px-4 py-24 sm:px-6">
       <AnimatedBlobs className="opacity-60" />
@@ -15,13 +17,10 @@ export function ContactCta({ contact }: { contact: ContactSettings }) {
             <span aria-hidden>▲ </span>Closing bell
           </p>
           <h2 className="font-display text-3xl font-bold text-balance md:text-5xl">
-            Ready to enter the{" "}
-            <span className="text-gradient-gold">market?</span>
+            {heading.split(" ").slice(0, -1).join(" ")} {" "}
+            <span className="text-gradient-gold">{heading.split(" ").slice(-1)[0]}</span>
           </h2>
-          <p className="text-muted-foreground mx-auto mt-4 max-w-md">
-            Slots for stage events close fast. Register now, or talk to the
-            team if you have questions.
-          </p>
+          <p className="text-muted-foreground mx-auto mt-4 max-w-md">{subtext}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button
               asChild
