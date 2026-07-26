@@ -51,8 +51,8 @@ export function Hero({
           transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           className="font-display text-6xl leading-none font-bold tracking-tight sm:text-7xl md:text-8xl lg:text-9xl"
         >
-          <span className="text-gradient-silver">{hero.title_top}</span>{" "}
-          <span className="text-gradient-gold">{hero.title_accent}</span>
+          <span className="text-gradient-white-blue">{hero.title_top}</span>{" "}
+          <span className="text-gradient-white-blue">{hero.title_accent}</span>
           <span
             aria-hidden
             className="mt-2 block font-mono text-2xl font-medium tracking-[0.5em] text-sky/70 sm:text-3xl"

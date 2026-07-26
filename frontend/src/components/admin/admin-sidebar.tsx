@@ -41,10 +41,13 @@ export function AdminSidebar() {
   const [open, setOpen] = useState(false);
 
   const signOut = async () => {
-    if (isLocalMode()) {
-      await fetch("/api/admin/local-logout", { method: "POST" });
-    } else {
-      await createClient().auth.signOut();
+    await fetch("/api/admin/logout", { method: "POST" });
+    if (!isLocalMode()) {
+      try {
+        await createClient().auth.signOut();
+      } catch {
+        // ignore — credential logout above already cleared the session
+      }
     }
     router.push("/admin/login");
     router.refresh();

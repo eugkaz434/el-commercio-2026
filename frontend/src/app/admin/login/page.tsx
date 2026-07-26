@@ -9,55 +9,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AnimatedBlobs } from "@/components/shared/animated-blobs";
-import { createClient } from "@/lib/supabase/client";
-import { isLocalMode } from "@/lib/mode";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const local = isLocalMode();
-  const [email, setEmail] = useState(local ? "admin@local" : "");
-  const [password, setPassword] = useState(local ? "admin123" : "");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      if (local) {
-        // Local mode: authenticate against the on-disk admin credentials.
-        const res = await fetch("/api/admin/local-login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        });
-        if (!res.ok) {
-          const j = await res.json().catch(() => ({}));
-          throw new Error(j.error ?? "Wrong email or password.");
-        }
-        router.push(searchParams.get("next") ?? "/admin/dashboard");
-        router.refresh();
-        return;
-      }
-
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
       });
-      if (error) throw new Error("Wrong email or password.");
-
-      // Only members of the admins table may enter.
-      const { data: adminRow } = await supabase
-        .from("admins")
-        .select("id")
-        .eq("auth_user_id", data.user.id)
-        .maybeSingle();
-      if (!adminRow) {
-        await supabase.auth.signOut();
-        throw new Error("This account doesn't have admin access.");
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.error ?? "Wrong ID or password.");
       }
-
       router.push(searchParams.get("next") ?? "/admin/dashboard");
       router.refresh();
     } catch (err) {
@@ -69,15 +41,14 @@ function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="username">Admin ID</Label>
         <Input
-          id="email"
-          type="email"
+          id="username"
           required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@school.org"
+          autoComplete="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder="Your admin ID"
         />
       </div>
       <div className="space-y-2">
@@ -133,14 +104,6 @@ export default function AdminLoginPage() {
         <Suspense>
           <LoginForm />
         </Suspense>
-        {isLocalMode() && (
-          <p className="mt-6 rounded-lg border border-sky/20 bg-sky/5 p-3 text-center text-xs text-sky">
-            Local test mode — sign in with{" "}
-            <span className="font-mono text-white">admin@local</span> /{" "}
-            <span className="font-mono text-white">admin123</span> (pre-filled).
-            Connect Supabase for the real event.
-          </p>
-        )}
       </motion.div>
     </div>
   );

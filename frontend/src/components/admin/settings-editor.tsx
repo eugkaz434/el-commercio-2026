@@ -36,22 +36,23 @@ function useSettingsState() {
 }
 
 async function saveKey<K extends SettingsKey>(key: K, value: SettingsMap[K]) {
-  const { error } = await createClient()
-    .from("site_settings")
-    .upsert({ key, value, updated_at: new Date().toISOString() });
-  if (error) throw error;
+  const res = await fetch("/api/admin/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key, value }),
+  });
+  if (!res.ok) throw new Error("save failed");
 }
 
-/** Upload an image to the public `assets` bucket and return its URL. */
+/** Upload an image via the admin API and return its public URL. */
 async function uploadAsset(file: File, prefix: string): Promise<string> {
-  const supabase = createClient();
-  const ext = file.name.split(".").pop() || "png";
-  const path = `${prefix}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage
-    .from("assets")
-    .upload(path, file, { contentType: file.type, upsert: true });
-  if (error) throw error;
-  return supabase.storage.from("assets").getPublicUrl(path).data.publicUrl;
+  const form = new FormData();
+  form.append("file", file, file.name);
+  form.append("folder", prefix);
+  const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+  if (!res.ok) throw new Error("upload failed");
+  const json = await res.json();
+  return json.url as string;
 }
 
 function SaveButton({ onSave }: { onSave: () => Promise<void> }) {

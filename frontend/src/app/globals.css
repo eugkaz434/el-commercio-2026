@@ -206,6 +206,14 @@
     color: transparent;
   }
 
+  /* White → blue metallic, used for the hero wordmark */
+  .text-gradient-white-blue {
+    background: linear-gradient(115deg, #ffffff 0%, #bfdbfe 35%, #60a5fa 70%, #2563eb 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   /* Premium layered shadow */
   .shadow-premium {
     box-shadow:
