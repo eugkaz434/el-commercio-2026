@@ -25,8 +25,8 @@ export const DEFAULT_SETTINGS: SettingsMap = {
     body: "EL COMMERCIO is the annual commerce fest of Chavara Public School, Pala — two days where the campus turns into a trading floor. Auctions, ad wars, stock simulations and boardroom battles, judged by people who do this for a living.",
     highlights: [
       {
-        title: "6 events",
-        detail: "Treasure Hunt, Team Dance, IPL Auction, Best Management, Mock AD Launch, Football",
+        title: "7 events",
+        detail: "Best Management, IPL Auction, Ad Wars, Team Dance, Football & more",
       },
       { title: "2 days", detail: "January 22–23, 2026" },
       { title: "Open to all", detail: "Schools across Kerala are invited" },
@@ -34,7 +34,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   },
   stats: {
     items: [
-      { label: "Events", value: 6, suffix: "+" },
+      { label: "Events", value: 7, suffix: "" },
       { label: "Participants", value: 800, suffix: "+" },
       { label: "Schools", value: 25, suffix: "+" },
       { label: "Prize pool", value: 40, prefix: "₹", suffix: "K+" },

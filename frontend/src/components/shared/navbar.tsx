@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BrandLogo } from "@/components/shared/brand-logo";
 import { cn } from "@/lib/utils";
 import type { BrandingSettings } from "@/types/database";
 
