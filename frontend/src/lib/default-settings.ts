@@ -86,4 +86,21 @@ export const DEFAULT_SETTINGS: SettingsMap = {
       { name: "TBA", role: "Student Chair", phone: "" },
     ],
   },
+  branding: {
+    logo_url: "",
+    wordmark: "EL COMMERCIO",
+    wordmark_accent: "COMMERCIO",
+    year: "2026",
+    footer_tagline:
+      "The annual commerce fest of Chavara Public School, Pala. Two days of auctions, pitches and market mayhem.",
+  },
+  backgrounds: {
+    home: "",
+    events: "",
+    register: "",
+    gallery: "",
+    contact: "",
+    leaderboard: "",
+    announcements: "",
+  },
 };

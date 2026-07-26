@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AnalyticsPage() {
   const charts = await getDashboardCharts();
-  let committee: { data: { duty: string | null }[] | null } = { data: [] };
+  let committee: { data: { operations_bureau: string[] | null; departments: string[] | null }[] | null } = { data: [] };
   let payments: {
     data: { amount: number; status: string; verified_at: string | null; created_at: string }[] | null;
   } = { data: [] };
@@ -24,7 +24,7 @@ export default async function AnalyticsPage() {
   try {
     const supabase = await createServerSupabase();
     [committee, payments, regs] = await Promise.all([
-      supabase.from("committee_members").select("duty"),
+      supabase.from("committee_members").select("operations_bureau, departments"),
       supabase
         .from("payments")
         .select("amount, status, verified_at, created_at")
@@ -35,11 +35,12 @@ export default async function AnalyticsPage() {
     // Supabase unreachable (preview mode) — charts render their empty states.
   }
 
-  // Volunteer participation by preferred duty
+  // Volunteer participation across bureau roles + departments
   const dutyMap = new Map<string, number>();
   for (const row of committee.data ?? []) {
-    const duty = row.duty || "Unassigned";
-    dutyMap.set(duty, (dutyMap.get(duty) ?? 0) + 1);
+    const roles = [...(row.operations_bureau ?? []), ...(row.departments ?? [])];
+    if (roles.length === 0) dutyMap.set("Unassigned", (dutyMap.get("Unassigned") ?? 0) + 1);
+    for (const role of roles) dutyMap.set(role, (dutyMap.get(role) ?? 0) + 1);
   }
   const departments = [...dutyMap.entries()].map(([name, value]) => ({ name, value }));
 

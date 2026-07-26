@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -8,6 +9,7 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { cn } from "@/lib/utils";
+import type { BrandingSettings } from "@/types/database";
 
 const links = [
   { href: "/", label: "Home" },
@@ -18,7 +20,27 @@ const links = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function Navbar() {
+/** Wordmark that highlights the accent word within the brand name. */
+function Wordmark({ branding }: { branding: BrandingSettings }) {
+  const { wordmark, wordmark_accent } = branding;
+  if (wordmark_accent && wordmark.includes(wordmark_accent)) {
+    const [before, after] = wordmark.split(wordmark_accent);
+    return (
+      <span className="font-display text-lg font-bold tracking-tight text-white">
+        {before}
+        <span className="text-gradient-gold">{wordmark_accent}</span>
+        {after}
+      </span>
+    );
+  }
+  return (
+    <span className="font-display text-lg font-bold tracking-tight text-white">
+      {wordmark}
+    </span>
+  );
+}
+
+export function Navbar({ branding }: { branding: BrandingSettings }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -42,8 +64,25 @@ export function Navbar() {
       )}
     >
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="group flex items-center">
-          <BrandLogo compact={false} />
+        <Link href="/" className="group flex items-center gap-2">
+          {branding.logo_url ? (
+            <Image
+              src={branding.logo_url}
+              alt={branding.wordmark}
+              width={140}
+              height={40}
+              unoptimized
+              className="h-9 w-auto object-contain"
+              priority
+            />
+          ) : (
+            <>
+              <Wordmark branding={branding} />
+              <span className="text-muted-foreground font-mono text-xs">
+                ’{branding.year.slice(-2)}
+              </span>
+            </>
+          )}
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">

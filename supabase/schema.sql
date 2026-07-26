@@ -34,9 +34,11 @@ create table if not exists public.committee_members (
   id uuid primary key default gen_random_uuid(),
   registration_id text not null unique,
   name text not null,
-  duty text, -- volunteer's preferred duty (optional)
   email text not null,
   gender text not null,
+  operations_bureau text[] not null default '{}', -- bureau roles (multi)
+  departments text[] not null default '{}',       -- departments (multi)
+  duties text[] not null default '{}',            -- duties (multi)
   photo_url text,           -- original upload
   processed_photo_url text, -- background-removed PNG
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
@@ -293,30 +295,34 @@ create policy "admin manage storage" on storage.objects
 insert into public.events
   (title, slug, category, description, rules, venue, event_date, event_time, registration_fee, max_participants, prize, coordinator_name, coordinator_phone, is_featured, sort_order)
 values
-  ('Treasure Hunt', 'treasure-hunt', 'Fun',
-   'Clues scattered across campus, each a commerce riddle.',
-   array['Teams of 4','Campus boundaries apply'],
-   'Campus Wide', '2026-01-23', '02:30 PM', 200, 15, '₹3,000', '', '', true, 1),
-  ('Team Dance', 'team-dance', 'Creative',
-   'A vibrant team dance performance that brings energy and creativity to the stage.',
-   array['Teams of 6','3-minute performance'],
-   'Open Stage', '2026-01-22', '01:00 PM', 120, 18, '₹4,000 + Trophy', '', '', true, 2),
-  ('IPL Auction', 'ipl-auction', 'Finance',
-   'Build the strongest squad with a fixed purse. Strategy, valuation and nerve.',
-   array['Teams of 3','Purse limit on the day'],
-   'Seminar Hall', '2026-01-22', '11:30 AM', 150, 20, '₹4,000 + Trophy', '', '', true, 3),
   ('Best Management', 'best-management', 'Management',
-   'The flagship event. Boardroom dilemmas, stress interviews and a live case study.',
-   array['Individual event','Formal dress code','Three rounds'],
-   'Main Auditorium', '2026-01-22', '10:00 AM', 100, 40, '₹5,000 + Trophy', '', '', true, 4),
-  ('Mock AD Launch', 'mock-ad-launch', 'Marketing',
-   'Create and launch a live advertisement for a surprise product.',
-   array['Teams of 4','3 minute performance'],
-   'Open Stage', '2026-01-22', '01:00 PM', 100, 15, '₹3,000 + Trophy', '', '', true, 5),
+   'The flagship event. Face boardroom dilemmas, stress interviews and a live case study to prove you can run the show.',
+   array['Individual event','Formal dress code mandatory','Multiple elimination rounds','Judges'' decision is final'],
+   'Main Auditorium', '2026-01-22', '10:00 AM', 100, 40, '₹5,000 + Trophy', 'TBA', '', true, 1),
+  ('Treasure Hunt', 'treasure-hunt', 'Fun',
+   'Clues scattered across campus, each one a riddle. First team to the vault wins.',
+   array['Teams of 4','Campus boundaries apply','No vehicles','First correct finish wins'],
+   'Campus Wide', '2026-01-22', '11:30 AM', 150, 20, '₹3,000 + Trophy', 'TBA', '', true, 2),
+  ('IPL Auction', 'ipl-auction', 'Finance',
+   'Build the strongest squad with a fixed purse. Strategy, valuation and nerve — the hammer waits for no one.',
+   array['Teams of 3','Purse limit announced on the day','No electronic gadgets','Judges'' decision is final'],
+   'Seminar Hall', '2026-01-22', '01:00 PM', 150, 20, '₹4,000 + Trophy', 'TBA', '', true, 3),
+  ('Ad Wars', 'ad-wars', 'Marketing',
+   'Create and perform a live advertisement for a surprise product. Wit sells, cringe fails.',
+   array['Teams of 4','5 minutes prep, 3 minutes performance','Props allowed','English or Malayalam'],
+   'Open Stage', '2026-01-22', '02:30 PM', 100, 15, '₹3,000 + Trophy', 'TBA', '', true, 4),
+  ('Team Dance', 'team-dance', 'Creative',
+   'Bring the floor alive. Choreograph and perform a group routine judged on energy, sync and creativity.',
+   array['Teams of 4–10','6 minutes maximum','Bring your own music track','Props allowed'],
+   'Main Stage', '2026-01-23', '10:00 AM', 200, 12, '₹5,000 + Trophy', 'TBA', '', false, 5),
   ('Football', 'football', 'Fun',
-   'Fast-paced football action with teamwork and competitive spirit.',
-   array['Teams of 7','Match format on the day'],
-   'Ground', '2026-01-23', '10:00 AM', 150, 20, '₹5,000 + Trophy', '', '', true, 6)
+   '5-a-side knockout tournament. Skill, stamina and teamwork on the field.',
+   array['Teams of 5 + substitutes','Knockout format','Studs allowed','Referee''s decision is final'],
+   'School Ground', '2026-01-23', '11:30 AM', 250, 16, '₹5,000 + Trophy', 'TBA', '', false, 6),
+  ('Carnival', 'carnival', 'Fun',
+   'The fest carnival — stalls, games, food and fun for everyone. Entry open to all.',
+   array['Open to all','No pre-registration fee to attend','Spot prizes throughout the day'],
+   'Campus Grounds', '2026-01-23', '12:30 PM', 0, 0, 'Spot prizes', 'TBA', '', false, 7)
 on conflict (slug) do nothing;
 
 insert into public.site_settings (key, value) values
@@ -327,7 +333,9 @@ insert into public.site_settings (key, value) values
   ('contact', '{"email": "elcommercio@chavarapala.org", "phone": "+91 00000 00000", "address": "Chavara Public School, Pala, Kottayam, Kerala", "map_query": "Chavara Public School Pala", "instagram": "https://instagram.com", "youtube": "https://youtube.com", "facebook": "https://facebook.com"}'),
   ('faq', '{"items": [{"q": "Who can participate?", "a": "Committee registration is open to students of Chavara Public School. Outside participation is open to high-school and higher-secondary students from any school."}, {"q": "How do I pay the registration fee?", "a": "Pay via UPI using the QR code shown at the end of registration, then enter your UPI transaction reference. Your slot is confirmed once the team verifies the payment."}, {"q": "Can I register for multiple events?", "a": "Yes, as long as the event timings do not clash. Check the schedule on each event card."}, {"q": "Will I get a certificate?", "a": "Every verified participant receives a digital participation certificate. Winners receive merit certificates and trophies."}, {"q": "Is there an entry fee for the campus?", "a": "No. Entry to the fest is free — fees apply only to competitive events you register for."}]}'),
   ('payment', '{"upi_qr_url": "", "upi_id": "", "payee_name": "EL COMMERCIO 2026", "instructions": "Scan the QR with any UPI app. After paying, enter the 12-digit UPI transaction reference below."}'),
-  ('organizers', '{"items": [{"name": "TBA", "role": "Fest Coordinator", "phone": ""}, {"name": "TBA", "role": "Student Chair", "phone": ""}]}')
+  ('organizers', '{"items": [{"name": "TBA", "role": "Fest Coordinator", "phone": ""}, {"name": "TBA", "role": "Student Chair", "phone": ""}]}'),
+  ('branding', '{"logo_url": "", "wordmark": "EL COMMERCIO", "wordmark_accent": "COMMERCIO", "year": "2026", "footer_tagline": "The annual commerce fest of Chavara Public School, Pala. Two days of auctions, pitches and market mayhem."}'),
+  ('backgrounds', '{"home": "", "events": "", "register": "", "gallery": "", "contact": "", "leaderboard": "", "announcements": ""}')
 on conflict (key) do nothing;
 
 insert into public.sponsors (name, tier, website, sort_order) values

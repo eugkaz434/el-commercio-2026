@@ -1,5 +1,5 @@
 import { getDb, mutateDb, type EventRegistrationRow } from "@/lib/local-db/store";
-import { generateRegistrationId } from "@/lib/constants";
+import { generateRegistrationId, volunteerRoleSummary } from "@/lib/constants";
 import type { CommitteeMember, Participant } from "@/types/database";
 
 /** High-level local-mode data operations mirroring the Supabase queries. */
@@ -94,9 +94,11 @@ export async function localCreateParticipant(input: {
 
 export async function localCreateCommittee(input: {
   name: string;
-  duty: string | null;
   email: string;
   gender: string;
+  operations_bureau: string[];
+  departments: string[];
+  duties: string[];
   event_ids: string[];
   photo_url: string;
   processed_photo_url: string | null;
@@ -109,9 +111,11 @@ export async function localCreateCommittee(input: {
       id: crypto.randomUUID(),
       registration_id: generateRegistrationId("committee"),
       name: input.name,
-      duty: input.duty,
       email: input.email,
       gender: input.gender,
+      operations_bureau: input.operations_bureau,
+      departments: input.departments,
+      duties: input.duties,
       photo_url: input.photo_url,
       processed_photo_url: input.processed_photo_url,
       status: "pending",
@@ -218,7 +222,7 @@ export async function localVerify(id: string) {
       type: "committee" as const,
       registration_id: m.registration_id,
       name: m.name,
-      detail: m.duty ? `Volunteer · ${m.duty}` : "Committee volunteer",
+      detail: volunteerRoleSummary(m),
       status: m.status,
       events: db.event_registrations
         .filter((r) => r.committee_member_id === m.id)
@@ -335,7 +339,7 @@ export async function localGetStats() {
     ...db.committee_members.map((m) => ({
       kind: "committee" as const,
       title: m.name,
-      detail: m.duty ?? "Volunteer",
+      detail: volunteerRoleSummary(m),
       id: m.registration_id,
       at: m.created_at,
     })),

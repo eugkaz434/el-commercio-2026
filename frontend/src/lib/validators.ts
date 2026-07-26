@@ -2,11 +2,13 @@ import { z } from "zod";
 
 export const committeeSchema = z.object({
   name: z.string().min(2, "Enter your full name"),
-  duty: z.string().nullish(),
   email: z.string().email("Enter a valid email"),
   gender: z.enum(["male", "female", "other"], {
     message: "Select a gender",
   }),
+  operations_bureau: z.array(z.string()).default([]),
+  departments: z.array(z.string()).default([]),
+  duties: z.array(z.string()).default([]),
   event_ids: z.array(z.string().uuid()).default([]),
 });
 

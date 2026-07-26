@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isLocalMode } from "@/lib/mode";
 import { localVerify } from "@/lib/local-db";
+import { volunteerRoleSummary } from "@/lib/constants";
 
 /**
  * Public registration lookup by human ID (ELC26-C-xxxx / ELC26-P-xxxx).
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
   if (isCommittee) {
     const { data } = await supabase
       .from("committee_members")
-      .select("name, duty, status, registration_id, id")
+      .select("name, operations_bureau, departments, duties, status, registration_id, id")
       .eq("registration_id", id)
       .maybeSingle();
     if (!data) {
@@ -44,7 +45,7 @@ export async function GET(request: Request) {
       type: "committee",
       registration_id: data.registration_id,
       name: data.name,
-      detail: data.duty ? `Volunteer · ${data.duty}` : "Committee volunteer",
+      detail: volunteerRoleSummary(data),
       status: data.status,
       events: (regs ?? []).map((r) => ({
         title: (r.events as unknown as { title: string })?.title ?? "",

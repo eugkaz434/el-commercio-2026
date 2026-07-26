@@ -1,6 +1,12 @@
 """EL COMMERCIO 2026 — background removal service.
 
-FastAPI + rembg (u2net). One job: take an image, return a transparent PNG.
+FastAPI + rembg. Takes an image, returns a clean transparent PNG.
+
+Quality: defaults to the `isnet-general-use` model (far sharper edges than the
+old u2net) plus alpha matting to refine hair/edges. Override the model with the
+MODEL_NAME env var (e.g. `birefnet-portrait` for the best people cut-outs if
+your host has enough RAM — needs ~2 GB; `isnet-general-use` fits a 512 MB free
+tier).
 
 Run locally (Python 3.10–3.12 required by onnxruntime):
     python -m venv .venv && source .venv/bin/activate
@@ -22,10 +28,15 @@ from fastapi.responses import Response
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # keep in sync with the frontend limit
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
+# Higher quality than u2net; override with MODEL_NAME (e.g. birefnet-portrait).
+MODEL_NAME = os.environ.get("MODEL_NAME", "isnet-general-use")
+# Alpha matting cleans up edges (hair, fine detail). Slower but much nicer.
+USE_ALPHA_MATTING = os.environ.get("ALPHA_MATTING", "1") not in ("0", "false", "")
+
 app = FastAPI(
     title="EL COMMERCIO — Background Removal",
-    description="Removes image backgrounds using rembg (u2net). Returns transparent PNG.",
-    version="1.0.0",
+    description="Removes image backgrounds using rembg. Returns a transparent PNG.",
+    version="2.0.0",
 )
 
 # Comma-separated origins, e.g. "http://localhost:3000,https://fest.vercel.app"
@@ -46,13 +57,13 @@ def get_session():
     if _session is None:
         from rembg import new_session
 
-        _session = new_session("u2net")
+        _session = new_session(MODEL_NAME)
     return _session
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "model": MODEL_NAME}
 
 
 @app.post("/remove-background")
@@ -68,10 +79,20 @@ async def remove_background(file: UploadFile = File(...)):
 
     try:
         from rembg import remove
-        from PIL import Image
+        from PIL import Image, ImageOps
 
         image = Image.open(io.BytesIO(data))
-        result = remove(image, session=get_session())
+        image = ImageOps.exif_transpose(image).convert("RGBA")  # fix phone rotation
+
+        kwargs = {"session": get_session()}
+        if USE_ALPHA_MATTING:
+            kwargs.update(
+                alpha_matting=True,
+                alpha_matting_foreground_threshold=270,
+                alpha_matting_background_threshold=10,
+                alpha_matting_erode_size=11,
+            )
+        result = remove(image, **kwargs)
 
         buf = io.BytesIO()
         result.save(buf, format="PNG")

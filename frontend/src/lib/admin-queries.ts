@@ -1,5 +1,6 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isLocalMode } from "@/lib/mode";
+import { volunteerRoleSummary } from "@/lib/constants";
 
 export type DashboardStats = Awaited<ReturnType<typeof fetchDashboardStats>>;
 
@@ -81,7 +82,7 @@ async function fetchDashboardStats() {
       .limit(5),
     supabase
       .from("committee_members")
-      .select("name, duty, created_at, registration_id")
+      .select("name, operations_bureau, departments, duties, created_at, registration_id")
       .order("created_at", { ascending: false })
       .limit(5),
   ]);
@@ -105,7 +106,7 @@ async function fetchDashboardStats() {
     ...(recentCommittee.data ?? []).map((r) => ({
       kind: "committee" as const,
       title: r.name,
-      detail: r.duty ?? "Volunteer",
+      detail: volunteerRoleSummary(r),
       id: r.registration_id,
       at: r.created_at,
     })),

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
 import {
   InstagramIcon,
@@ -8,22 +9,42 @@ import {
 import { getSettings } from "@/lib/settings";
 
 export async function Footer() {
-  const { contact } = await getSettings(["contact"]);
-  const brandLine = "The annual commerce fest of Chavara Public School, Pala. Two days of auctions, pitches and market mayhem.";
+  const { contact, branding } = await getSettings(["contact", "branding"]);
   const year = new Date().getFullYear();
+
+  const accent = branding.wordmark_accent;
+  const [before, after] =
+    accent && branding.wordmark.includes(accent)
+      ? branding.wordmark.split(accent)
+      : [branding.wordmark, ""];
 
   return (
     <footer className="border-t border-white/5">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <p className="font-display text-xl font-bold text-white">
-              EL<span className="text-gradient-gold"> COMMERCIO</span>{" "}
-              <span className="text-muted-foreground font-mono text-sm">
-                2026
-              </span>
+            {branding.logo_url ? (
+              <Image
+                src={branding.logo_url}
+                alt={branding.wordmark}
+                width={160}
+                height={44}
+                unoptimized
+                className="h-10 w-auto object-contain"
+              />
+            ) : (
+              <p className="font-display text-xl font-bold text-white">
+                {before}
+                {after ? <span className="text-gradient-gold">{accent}</span> : null}
+                {after}{" "}
+                <span className="text-muted-foreground font-mono text-sm">
+                  {branding.year}
+                </span>
+              </p>
+            )}
+            <p className="text-muted-foreground mt-3 max-w-sm text-sm">
+              {branding.footer_tagline}
             </p>
-            <p className="text-muted-foreground mt-3 max-w-sm text-sm">{brandLine}</p>
             <div className="mt-5 flex gap-3">
               {[
                 { href: contact.instagram, icon: InstagramIcon, label: "Instagram" },

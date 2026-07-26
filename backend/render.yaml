@@ -1,0 +1,21 @@
+# Free one-click deploy of the background-removal service on Render.
+# In Render: New → Blueprint → connect this repo → it reads this file.
+# Free plan gives 512 MB RAM (enough for isnet-general-use). The instance
+# sleeps after ~15 min idle; the first request after waking takes ~30 s.
+services:
+  - type: web
+    name: elc-bg-removal
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    envVars:
+      - key: MODEL_NAME
+        value: isnet-general-use
+      - key: ALPHA_MATTING
+        value: "1"
+      # Set this to your Vercel site URL after the frontend is deployed,
+      # e.g. https://el-commercio-2026.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false
+    healthCheckPath: /health

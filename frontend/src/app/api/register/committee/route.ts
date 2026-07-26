@@ -20,9 +20,11 @@ export async function POST(request: Request) {
 
   const parsed = committeeSchema.safeParse({
     name: form.get("name"),
-    duty: form.get("duty"),
     email: form.get("email"),
     gender: form.get("gender"),
+    operations_bureau: JSON.parse((form.get("operations_bureau") as string) || "[]"),
+    departments: JSON.parse((form.get("departments") as string) || "[]"),
+    duties: JSON.parse((form.get("duties") as string) || "[]"),
     event_ids: JSON.parse((form.get("event_ids") as string) || "[]"),
   });
 
@@ -66,9 +68,11 @@ export async function POST(request: Request) {
     }
     const result = await localCreateCommittee({
       name: data.name,
-      duty: data.duty || null,
       email: data.email,
       gender: data.gender,
+      operations_bureau: data.operations_bureau,
+      departments: data.departments,
+      duties: data.duties,
       event_ids: data.event_ids,
       photo_url: photoUrl,
       processed_photo_url: processedUrl,
@@ -134,9 +138,11 @@ export async function POST(request: Request) {
       .insert({
         registration_id: registrationId,
         name: data.name,
-        duty: data.duty || null,
         email: data.email,
         gender: data.gender,
+        operations_bureau: data.operations_bureau,
+        departments: data.departments,
+        duties: data.duties,
         photo_url: photoUrl,
         processed_photo_url: processedUrl,
       })

@@ -38,6 +38,12 @@ const eventTitles = (m: CommitteeMember) =>
     .map((r) => r.events?.title)
     .filter((t): t is string => Boolean(t));
 
+const allRoles = (m: CommitteeMember) => [
+  ...(m.operations_bureau ?? []),
+  ...(m.departments ?? []),
+  ...(m.duties ?? []),
+];
+
 export function CommitteeManager() {
   const [rows, setRows] = useState<CommitteeMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +74,7 @@ export function CommitteeManager() {
       const matchesStatus = status === "all" || r.status === status;
       const matchesQuery =
         q === "" ||
-        [r.name, r.email, r.duty ?? "", r.registration_id, ...eventTitles(r)]
+        [r.name, r.email, r.registration_id, ...allRoles(r), ...eventTitles(r)]
           .join(" ")
           .toLowerCase()
           .includes(q);
@@ -144,7 +150,9 @@ export function CommitteeManager() {
                 Name: r.name,
                 Email: r.email,
                 Gender: r.gender,
-                Duty: r.duty ?? "",
+                "Operations Bureau": (r.operations_bureau ?? []).join("; "),
+                Departments: (r.departments ?? []).join("; "),
+                Duties: (r.duties ?? []).join("; "),
                 Events: eventTitles(r).join("; "),
                 Status: r.status,
                 "Assigned committee": r.assigned_committee ?? "",
@@ -200,14 +208,21 @@ export function CommitteeManager() {
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {m.duty && (
-                    <Badge
-                      variant="outline"
-                      className="border-sky/40 text-[0.6rem] text-sky uppercase"
-                    >
-                      duty: {m.duty}
+                  {(m.operations_bureau ?? []).map((t) => (
+                    <Badge key={t} variant="outline" className="border-gold/40 text-[0.6rem] text-gold">
+                      {t}
                     </Badge>
-                  )}
+                  ))}
+                  {(m.departments ?? []).map((t) => (
+                    <Badge key={t} variant="outline" className="border-sky/40 text-[0.6rem] text-sky">
+                      {t}
+                    </Badge>
+                  ))}
+                  {(m.duties ?? []).map((t) => (
+                    <Badge key={t} variant="outline" className="border-emerald-400/40 text-[0.6rem] text-emerald-300">
+                      {t}
+                    </Badge>
+                  ))}
                   {events.length > 0 ? (
                     events.map((t) => (
                       <Badge

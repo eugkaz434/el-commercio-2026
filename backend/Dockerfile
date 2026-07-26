@@ -5,8 +5,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Pre-download the u2net model so the first request isn't slow.
-RUN python -c "from rembg import new_session; new_session('u2net')"
+# Pre-download the model so the first request isn't slow.
+ARG MODEL_NAME=isnet-general-use
+ENV MODEL_NAME=${MODEL_NAME}
+RUN python -c "from rembg import new_session; new_session('${MODEL_NAME}')"
 
 COPY main.py .
 

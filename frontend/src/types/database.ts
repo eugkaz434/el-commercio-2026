@@ -28,9 +28,11 @@ export type CommitteeMember = {
   id: string;
   registration_id: string;
   name: string;
-  duty: string | null;
   email: string;
   gender: string;
+  operations_bureau: string[];
+  departments: string[];
+  duties: string[];
   photo_url: string | null;
   processed_photo_url: string | null;
   status: CommitteeStatus;
@@ -196,6 +198,27 @@ export type OrganizersSettings = {
   items: { name: string; role: string; phone: string }[];
 };
 
+export type BrandingSettings = {
+  logo_url: string;
+  wordmark: string;
+  wordmark_accent: string;
+  year: string;
+  footer_tagline: string;
+};
+
+/** Optional background image URL per public page (empty = default gradient). */
+export type BackgroundsSettings = {
+  home: string;
+  events: string;
+  register: string;
+  gallery: string;
+  contact: string;
+  leaderboard: string;
+  announcements: string;
+};
+
+export type BackgroundKey = keyof BackgroundsSettings;
+
 export type SettingsMap = {
   countdown: CountdownSettings;
   hero: HeroSettings;
@@ -205,6 +228,8 @@ export type SettingsMap = {
   faq: FaqSettings;
   payment: PaymentSettings;
   organizers: OrganizersSettings;
+  branding: BrandingSettings;
+  backgrounds: BackgroundsSettings;
 };
 
 export type SettingsKey = keyof SettingsMap;

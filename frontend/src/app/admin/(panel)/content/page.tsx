@@ -6,6 +6,8 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import {
+  BackgroundsSettingsEditor,
+  BrandingSettingsEditor,
   ContactSettingsEditor,
   FaqSettingsEditor,
   HomepageSettings,
@@ -31,6 +33,8 @@ export default function ContentPage() {
       <Tabs defaultValue="homepage">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
           {[
+            ["branding", "Logo & Brand"],
+            ["backgrounds", "Page Backgrounds"],
             ["homepage", "Homepage"],
             ["payment", "Payment / UPI"],
             ["faq", "FAQs"],
@@ -50,6 +54,12 @@ export default function ContentPage() {
         </TabsList>
 
         <div className="mt-6">
+          <TabsContent value="branding">
+            <BrandingSettingsEditor />
+          </TabsContent>
+          <TabsContent value="backgrounds">
+            <BackgroundsSettingsEditor />
+          </TabsContent>
           <TabsContent value="homepage">
             <HomepageSettings />
           </TabsContent>

@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   if (isCommittee) {
     const { data } = await supabase
       .from("committee_members")
-      .select("id, name, duty, status")
+      .select("id, name, status")
       .eq("registration_id", id)
       .maybeSingle();
     if (!data) {
