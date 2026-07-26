@@ -6,7 +6,7 @@ export const DUTIES = [
   "Registration",
   "Promotion",
   "Food and food stall",
-  "Inauguration and prize distribution",
+  "Inaugration and prize distribution",
   "Certificate arrangement and writing",
   "Finance",
   "Hospitality and first aid",

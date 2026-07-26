@@ -11,6 +11,7 @@ import {
   BG_REMOVAL_API_URL,
   MAX_UPLOAD_BYTES,
 } from "@/lib/constants";
+import { processBackgroundRemoval } from "@/lib/background-removal";
 
 export type PhotoResult = {
   /** The file the volunteer picked. */
@@ -60,14 +61,7 @@ export function PhotoUpload({
 
     setProcessing(true);
     try {
-      const form = new FormData();
-      form.append("file", file, file.name);
-      const res = await fetch(`${BG_REMOVAL_API_URL}/remove-background`, {
-        method: "POST",
-        body: form,
-      });
-      if (!res.ok) throw new Error(`Service responded ${res.status}`);
-      const blob = await res.blob();
+      const blob = await processBackgroundRemoval(file, BG_REMOVAL_API_URL);
       setPreview((old) => {
         if (old) URL.revokeObjectURL(old);
         return URL.createObjectURL(blob);

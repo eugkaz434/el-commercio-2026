@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -41,11 +42,8 @@ export function Navbar() {
       )}
     >
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="group flex items-baseline gap-1.5">
-          <span className="font-display text-lg font-bold tracking-tight text-white">
-            EL<span className="text-gradient-gold"> COMMERCIO</span>
-          </span>
-          <span className="text-muted-foreground font-mono text-xs">’26</span>
+        <Link href="/" className="group flex items-center">
+          <BrandLogo compact={false} />
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">

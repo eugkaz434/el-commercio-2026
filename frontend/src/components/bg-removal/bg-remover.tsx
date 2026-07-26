@@ -18,6 +18,7 @@ import {
   BG_REMOVAL_API_URL,
   MAX_UPLOAD_BYTES,
 } from "@/lib/constants";
+import { processBackgroundRemoval } from "@/lib/background-removal";
 
 const checkerboard: React.CSSProperties = {
   backgroundImage:
@@ -63,20 +64,7 @@ export function BgRemover() {
     if (!original) return;
     setWorking(true);
     try {
-      const form = new FormData();
-      form.append("file", original.file, original.file.name);
-      const res = await fetch(`${BG_REMOVAL_API_URL}/remove-background`, {
-        method: "POST",
-        body: form,
-      });
-      if (!res.ok) {
-        const detail = await res
-          .json()
-          .then((j) => j.detail)
-          .catch(() => null);
-        throw new Error(detail ?? `Service responded ${res.status}`);
-      }
-      const blob = await res.blob();
+      const blob = await processBackgroundRemoval(original.file, BG_REMOVAL_API_URL);
       setProcessed({ blob, url: URL.createObjectURL(blob) });
       toast.success("Background removed.");
       storeProcessed(blob, original.file.name);

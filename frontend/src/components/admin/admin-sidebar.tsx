@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { createClient } from "@/lib/supabase/client";
 import { isLocalMode } from "@/lib/mode";
 import { cn } from "@/lib/utils";
@@ -104,9 +105,7 @@ export function AdminSidebar() {
       {/* Desktop sidebar */}
       <aside className="bg-sidebar sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-white/5 p-4 lg:flex">
         <Link href="/" className="mb-8 block px-3 pt-2">
-          <p className="font-display text-lg font-bold text-white">
-            EL<span className="text-gradient-gold"> COMMERCIO</span>
-          </p>
+          <BrandLogo compact className="mb-2" />
           <p className="text-muted-foreground font-mono text-[0.65rem] tracking-[0.25em] uppercase">
             Control room
           </p>
