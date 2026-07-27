@@ -63,6 +63,11 @@ function seedEvents(): EventRow[] {
     image_url: null,
     is_active: true,
     created_at: nowIso(),
+    prize_first: "",
+    prize_second: "",
+    prize_third: "",
+    coordinator2_name: "",
+    coordinator2_phone: "",
   };
   const rows: Omit<EventRow, "id">[] = [
     { ...base, title: "Best Management", slug: "best-management", category: "Management", description: "The flagship event. Face boardroom dilemmas, stress interviews and a live case study to prove you can run the show.", rules: ["Individual event", "Formal dress code", "Multiple elimination rounds"], venue: "Main Auditorium", event_date: "2026-01-22", event_time: "10:00 AM", registration_fee: 100, max_participants: 40, prize: "₹5,000 + Trophy", coordinator_name: "", coordinator_phone: "", is_featured: true, sort_order: 1 },

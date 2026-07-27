@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
+import { adminRecord } from "@/lib/admin-client";
 import { EVENT_CATEGORIES } from "@/lib/constants";
 import type { EventRow } from "@/types/database";
 
@@ -54,8 +55,13 @@ const emptyDraft = (): Draft => ({
   registration_fee: 0,
   max_participants: 0,
   prize: "",
+  prize_first: "",
+  prize_second: "",
+  prize_third: "",
   coordinator_name: "",
   coordinator_phone: "",
+  coordinator2_name: "",
+  coordinator2_phone: "",
   image_url: null,
   is_featured: false,
   is_active: true,
@@ -109,44 +115,47 @@ export function EventsManager() {
       registration_fee: Number(draft.registration_fee) || 0,
       max_participants: Number(draft.max_participants) || 0,
       prize: draft.prize,
+      prize_first: draft.prize_first,
+      prize_second: draft.prize_second,
+      prize_third: draft.prize_third,
       coordinator_name: draft.coordinator_name,
       coordinator_phone: draft.coordinator_phone,
+      coordinator2_name: draft.coordinator2_name,
+      coordinator2_phone: draft.coordinator2_phone,
       is_featured: draft.is_featured,
       is_active: draft.is_active,
       sort_order: Number(draft.sort_order) || 0,
     };
 
-    const supabase = createClient();
-    const { error } = draft.id
-      ? await supabase.from("events").update(payload).eq("id", draft.id)
-      : await supabase.from("events").insert(payload);
-    setSaving(false);
-    if (error) {
+    try {
+      if (draft.id) {
+        await adminRecord("events", "update", { id: draft.id, data: payload });
+      } else {
+        await adminRecord("events", "insert", { data: payload });
+      }
+      toast.success(draft.id ? "Event updated." : "Event created.");
+      setDraft(null);
+      load();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
       toast.error(
-        error.message.includes("slug")
-          ? "That slug is taken — pick another."
-          : "Save failed."
+        msg.includes("slug") ? "That slug is taken — pick another." : "Save failed."
       );
-      return;
+    } finally {
+      setSaving(false);
     }
-    toast.success(draft.id ? "Event updated." : "Event created.");
-    setDraft(null);
-    load();
   };
 
   const confirmDelete = async () => {
     if (!removing) return;
-    const { error } = await createClient()
-      .from("events")
-      .delete()
-      .eq("id", removing.id);
-    if (error) {
+    try {
+      await adminRecord("events", "delete", { id: removing.id });
+      toast.success(`Deleted ${removing.title}.`);
+      setRemoving(null);
+      load();
+    } catch {
       toast.error("Delete failed.");
-      return;
     }
-    toast.success(`Deleted ${removing.title}.`);
-    setRemoving(null);
-    load();
   };
 
   return (
@@ -330,14 +339,31 @@ export function EventsManager() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Prize</Label>
+                <Label>1st Prize</Label>
                 <Input
-                  value={draft.prize}
-                  onChange={(e) => setDraft({ ...draft, prize: e.target.value })}
+                  placeholder="e.g. ₹5,000 + Trophy"
+                  value={draft.prize_first}
+                  onChange={(e) => setDraft({ ...draft, prize_first: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Coordinator name</Label>
+                <Label>2nd Prize</Label>
+                <Input
+                  placeholder="e.g. ₹3,000"
+                  value={draft.prize_second}
+                  onChange={(e) => setDraft({ ...draft, prize_second: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>3rd Prize</Label>
+                <Input
+                  placeholder="e.g. ₹1,500"
+                  value={draft.prize_third}
+                  onChange={(e) => setDraft({ ...draft, prize_third: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Coordinator 1 — name</Label>
                 <Input
                   value={draft.coordinator_name}
                   onChange={(e) =>
@@ -346,11 +372,29 @@ export function EventsManager() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Coordinator phone</Label>
+                <Label>Coordinator 1 — phone</Label>
                 <Input
                   value={draft.coordinator_phone}
                   onChange={(e) =>
                     setDraft({ ...draft, coordinator_phone: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Coordinator 2 — name</Label>
+                <Input
+                  value={draft.coordinator2_name}
+                  onChange={(e) =>
+                    setDraft({ ...draft, coordinator2_name: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Coordinator 2 — phone</Label>
+                <Input
+                  value={draft.coordinator2_phone}
+                  onChange={(e) =>
+                    setDraft({ ...draft, coordinator2_phone: e.target.value })
                   }
                 />
               </div>

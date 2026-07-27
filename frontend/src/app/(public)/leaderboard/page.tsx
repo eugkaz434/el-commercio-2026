@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
-const positionTone = ["text-gold", "text-silver", "text-amber-600"];
+const positionTone = ["text-gold", "text-silver", "text-blue"];
 
 export default async function LeaderboardPage() {
   const results = await getResults();

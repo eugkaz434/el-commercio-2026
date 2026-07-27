@@ -71,8 +71,18 @@ export default async function EventDetailPage({ params }: Props) {
           ? `${event.max_participants} participants`
           : "Open entry",
     },
-    { icon: Trophy, label: "Prize", value: event.prize || "To be announced" },
   ];
+
+  const prizes = [
+    { place: "1st Prize", value: event.prize_first || event.prize },
+    { place: "2nd Prize", value: event.prize_second },
+    { place: "3rd Prize", value: event.prize_third },
+  ].filter((p) => p.value);
+
+  const coordinators = [
+    { name: event.coordinator_name, phone: event.coordinator_phone },
+    { name: event.coordinator2_name, phone: event.coordinator2_phone },
+  ].filter((c) => c.name || c.phone);
 
   return (
     <div className="relative overflow-hidden pt-28 pb-24">
@@ -134,30 +144,58 @@ export default async function EventDetailPage({ params }: Props) {
           </Reveal>
         )}
 
-        {(event.coordinator_name || event.coordinator_phone) && (
-          <Reveal delay={0.2} className="mt-10">
-            <div className="glass-card flex flex-col items-start justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-3">
-                <div className="rounded-full border border-white/10 bg-white/5 p-2.5">
-                  <UserRound className="size-5 text-sky" aria-hidden />
-                </div>
-                <div>
-                  <p className="text-muted-foreground font-mono text-[0.65rem] tracking-widest uppercase">
-                    Event coordinator
-                  </p>
-                  <p className="font-medium text-white">
-                    {event.coordinator_name || "To be announced"}
-                  </p>
-                </div>
+        {prizes.length > 0 && (
+          <Reveal delay={0.18} className="mt-10">
+            <div className="gradient-border rounded-2xl p-7">
+              <p className="eyebrow mb-4">
+                <span aria-hidden>▲ </span>Prizes
+              </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {prizes.map((p) => (
+                  <div key={p.place} className="glass-card rounded-xl p-4 text-center">
+                    <Trophy className="mx-auto size-5 text-gold" aria-hidden />
+                    <p className="text-muted-foreground mt-2 font-mono text-[0.6rem] tracking-widest uppercase">
+                      {p.place}
+                    </p>
+                    <p className="mt-1 font-semibold text-white">{p.value}</p>
+                  </div>
+                ))}
               </div>
-              {event.coordinator_phone && (
-                <a
-                  href={`tel:${event.coordinator_phone}`}
-                  className="text-sky flex items-center gap-2 text-sm hover:underline"
+            </div>
+          </Reveal>
+        )}
+
+        {coordinators.length > 0 && (
+          <Reveal delay={0.2} className="mt-10">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {coordinators.map((c, i) => (
+                <div
+                  key={i}
+                  className="glass-card flex items-center justify-between gap-4 rounded-2xl p-6"
                 >
-                  <Phone className="size-4" /> {event.coordinator_phone}
-                </a>
-              )}
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-full border border-white/10 bg-white/5 p-2.5">
+                      <UserRound className="size-5 text-sky" aria-hidden />
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground font-mono text-[0.65rem] tracking-widest uppercase">
+                        Coordinator {coordinators.length > 1 ? i + 1 : ""}
+                      </p>
+                      <p className="font-medium text-white">
+                        {c.name || "To be announced"}
+                      </p>
+                    </div>
+                  </div>
+                  {c.phone && (
+                    <a
+                      href={`tel:${c.phone}`}
+                      className="text-sky flex shrink-0 items-center gap-2 text-sm hover:underline"
+                    >
+                      <Phone className="size-4" /> {c.phone}
+                    </a>
+                  )}
+                </div>
+              ))}
             </div>
           </Reveal>
         )}

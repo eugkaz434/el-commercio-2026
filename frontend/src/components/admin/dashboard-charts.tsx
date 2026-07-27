@@ -70,7 +70,7 @@ export function PerEventChart({
           axisLine={false}
         />
         <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(96,165,250,0.06)" }} />
-        <Bar dataKey="count" name="Registrations" fill="#fbbf24" radius={[0, 4, 4, 0]} />
+        <Bar dataKey="count" name="Registrations" fill="#38bdf8" radius={[0, 4, 4, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

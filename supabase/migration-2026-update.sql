@@ -11,6 +11,14 @@ alter table public.committee_members
   add column if not exists departments      text[] not null default '{}',
   add column if not exists duties           text[] not null default '{}';
 
+-- 1b) New event columns: 2nd coordinator + 1st/2nd/3rd prizes ----------------
+alter table public.events
+  add column if not exists prize_first        text not null default '',
+  add column if not exists prize_second       text not null default '',
+  add column if not exists prize_third        text not null default '',
+  add column if not exists coordinator2_name  text not null default '',
+  add column if not exists coordinator2_phone text not null default '';
+
 -- 2) Branding + per-page background settings ---------------------------------
 insert into public.site_settings (key, value) values
   ('branding', '{"logo_url": "", "wordmark": "EL COMMERCIO", "wordmark_accent": "COMMERCIO", "year": "2026", "footer_tagline": "The annual commerce fest of Chavara Public School, Pala."}'),

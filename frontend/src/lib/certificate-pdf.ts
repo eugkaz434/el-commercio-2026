@@ -24,7 +24,7 @@ export function downloadCertificatePdf({
   // Navy field + double gold frame
   doc.setFillColor(8, 18, 41);
   doc.rect(0, 0, W, H, "F");
-  doc.setDrawColor(251, 191, 36);
+  doc.setDrawColor(37, 99, 235);
   doc.setLineWidth(1.2);
   doc.rect(10, 10, W - 20, H - 20);
   doc.setLineWidth(0.3);
@@ -36,7 +36,7 @@ export function downloadCertificatePdf({
   doc.setFontSize(10);
   doc.text("CHAVARA PUBLIC SCHOOL, PALA", W / 2, 30, { align: "center" });
 
-  doc.setTextColor(251, 191, 36);
+  doc.setTextColor(37, 99, 235);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(34);
   doc.text("EL COMMERCIO 2026", W / 2, 45, { align: "center" });
@@ -81,7 +81,7 @@ export function downloadCertificatePdf({
         : "secured second place in";
   doc.text(action, W / 2, 120, { align: "center" });
 
-  doc.setTextColor(251, 191, 36);
+  doc.setTextColor(37, 99, 235);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
   doc.text(eventTitle, W / 2, 130, { align: "center" });

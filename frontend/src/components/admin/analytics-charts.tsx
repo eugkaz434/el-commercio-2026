@@ -23,7 +23,7 @@ const tooltipStyle = {
   fontSize: "0.8rem",
 };
 
-const palette = ["#60a5fa", "#fbbf24", "#2563eb", "#d1d5db", "#1e3a8a", "#f59e0b", "#93c5fd"];
+const palette = ["#60a5fa", "#38bdf8", "#2563eb", "#d1d5db", "#1e3a8a", "#38bdf8", "#93c5fd"];
 
 export function RevenueAreaChart({
   data,
@@ -35,8 +35,8 @@ export function RevenueAreaChart({
       <AreaChart data={data} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
         <defs>
           <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.5} />
-            <stop offset="100%" stopColor="#fbbf24" stopOpacity={0} />
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity={0.5} />
+            <stop offset="100%" stopColor="#38bdf8" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(96,165,250,0.08)" />
@@ -53,7 +53,7 @@ export function RevenueAreaChart({
           type="monotone"
           dataKey="revenue"
           name="Revenue (₹)"
-          stroke="#fbbf24"
+          stroke="#38bdf8"
           strokeWidth={2}
           fill="url(#rev)"
         />

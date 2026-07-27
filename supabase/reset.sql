@@ -5,7 +5,7 @@
 -- the 7 events. Run this ONCE in Supabase → SQL Editor.
 --
 -- ⚠️ This deletes existing registrations/events. Safe now (you're still testing).
--- After running, log in at /admin/login with your admin ID + password.
+-- After running, log in at /admin/login with ID eugeneking and your password.
 -- ============================================================================
 
 drop table if exists public.event_registrations cascade;
@@ -48,8 +48,13 @@ create table if not exists public.events (
   registration_fee numeric not null default 0,
   max_participants int not null default 0, -- 0 = unlimited
   prize text not null default '',
+  prize_first text not null default '',
+  prize_second text not null default '',
+  prize_third text not null default '',
   coordinator_name text not null default '',
   coordinator_phone text not null default '',
+  coordinator2_name text not null default '',
+  coordinator2_phone text not null default '',
   image_url text,
   is_featured boolean not null default false,
   is_active boolean not null default true,

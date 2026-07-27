@@ -13,8 +13,13 @@ export type EventRow = {
   registration_fee: number;
   max_participants: number;
   prize: string;
+  prize_first: string;
+  prize_second: string;
+  prize_third: string;
   coordinator_name: string;
   coordinator_phone: string;
+  coordinator2_name: string;
+  coordinator2_phone: string;
   image_url: string | null;
   is_featured: boolean;
   is_active: boolean;

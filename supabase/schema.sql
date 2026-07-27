@@ -21,8 +21,13 @@ create table if not exists public.events (
   registration_fee numeric not null default 0,
   max_participants int not null default 0, -- 0 = unlimited
   prize text not null default '',
+  prize_first text not null default '',
+  prize_second text not null default '',
+  prize_third text not null default '',
   coordinator_name text not null default '',
   coordinator_phone text not null default '',
+  coordinator2_name text not null default '',
+  coordinator2_phone text not null default '',
   image_url text,
   is_featured boolean not null default false,
   is_active boolean not null default true,

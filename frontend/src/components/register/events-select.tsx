@@ -5,17 +5,22 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { EventRow } from "@/types/database";
 
-/** Multi-select event grid used by both registration flows. */
+/**
+ * Event picker for the registration flows. `single` renders round radio-style
+ * markers (participants pick exactly one); otherwise it's multi-select.
+ */
 export function EventsSelect({
   events,
   selected,
   onToggle,
   showFees = false,
+  single = false,
 }: {
   events: EventRow[];
   selected: string[];
   onToggle: (id: string) => void;
   showFees?: boolean;
+  single?: boolean;
 }) {
   if (events.length === 0) {
     return (
@@ -54,14 +59,18 @@ export function EventsSelect({
               </div>
               <div
                 className={cn(
-                  "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
-                  active
-                    ? "border-gold bg-gold text-ink"
-                    : "border-white/20"
+                  "mt-0.5 flex size-5 shrink-0 items-center justify-center border transition-colors",
+                  single ? "rounded-full" : "rounded-md",
+                  active ? "border-gold bg-gold text-ink" : "border-white/20"
                 )}
                 aria-hidden
               >
-                {active && <Check className="size-3.5" />}
+                {active &&
+                  (single ? (
+                    <span className="size-2 rounded-full bg-ink" />
+                  ) : (
+                    <Check className="size-3.5" />
+                  ))}
               </div>
             </div>
             {showFees && (

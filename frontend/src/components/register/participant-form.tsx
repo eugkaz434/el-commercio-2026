@@ -71,10 +71,8 @@ export function ParticipantForm({
     [events, selectedEvents]
   );
 
-  const toggleEvent = (id: string) =>
-    setSelectedEvents((prev) =>
-      prev.includes(id) ? prev.filter((e) => e !== id) : [...prev, id]
-    );
+  // Participants pick exactly one event.
+  const selectEvent = (id: string) => setSelectedEvents([id]);
 
   const next = async () => {
     if (step === 0) {
@@ -82,7 +80,7 @@ export function ParticipantForm({
       if (!ok) return;
     }
     if (step === 1 && selectedEvents.length === 0) {
-      toast.error("Pick at least one event.");
+      toast.error("Pick an event.");
       return;
     }
     setStep((s) => Math.min(s + 1, steps.length - 1));
@@ -210,7 +208,7 @@ export function ParticipantForm({
             >
               <div className="mb-4 flex items-center justify-between">
                 <p className="text-muted-foreground text-sm">
-                  Select your events — fees add up below.
+                  Choose the one event you want to compete in.
                 </p>
                 <p className="text-gold font-mono text-sm font-semibold tabular">
                   ₹{total.toLocaleString("en-IN")}
@@ -219,8 +217,9 @@ export function ParticipantForm({
               <EventsSelect
                 events={events}
                 selected={selectedEvents}
-                onToggle={toggleEvent}
+                onToggle={selectEvent}
                 showFees
+                single
               />
             </motion.div>
           )}
